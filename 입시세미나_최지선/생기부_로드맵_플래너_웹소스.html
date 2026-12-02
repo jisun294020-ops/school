@@ -1,0 +1,1205 @@
+<title>생기부 로드맵 플래너</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: one reading column; a seminar recap on top, then a two-pane planner (form | roadmap) that stacks on phones. */
+:root {
+  --bg: #fbfcfb;
+  --surface: #ffffff;
+  --tint: #eaf1ed;
+  --ink: #1b2723;
+  --muted: #5b6b65;
+  --line: #d6e0db;
+  --brand: #1e3d34;
+  --brand-ink: #ffffff;
+  --accent: #c9761f;
+  --accent-soft: #fbeedd;
+  --ok: #2f7a4f;
+  --warn: #b0611a;
+  --font-display: "IBM Plex Sans KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111816; --surface: #18211e; --tint: #1f2c28; --ink: #e6eeea; --muted: #9bb0a8;
+    --line: #2c3b36; --brand: #8fc7ad; --brand-ink: #0f1a16; --accent: #e9a256; --accent-soft: #3a2a17;
+    --ok: #7cc79b; --warn: #e9a256; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111816; --surface: #18211e; --tint: #1f2c28; --ink: #e6eeea; --muted: #9bb0a8;
+  --line: #2c3b36; --brand: #8fc7ad; --brand-ink: #0f1a16; --accent: #e9a256; --accent-soft: #3a2a17;
+  --ok: #7cc79b; --warn: #e9a256; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: 16px; line-height: 1.7; word-break: keep-all;
+}
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+p { margin: 0; }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--accent); }
+
+/* hero */
+.hero {
+  background: var(--brand); color: var(--brand-ink);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem);
+}
+.hero .wrap { padding-block: 0 3rem; display: grid; gap: 1.25rem; }
+.hero h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 700; }
+.hero p { max-width: 38em; opacity: .9; font-size: 17px; }
+.hero .eyebrow { color: var(--accent-soft); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  font: inherit; font-weight: 700; font-size: 15px; border-radius: 999px; padding: .7em 1.3em;
+  border: 1.5px solid transparent; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: .4em;
+}
+.btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .seg label:focus-within {
+  outline: 3px solid var(--accent); outline-offset: 2px;
+}
+.btn-accent { background: var(--accent); color: #1b1206; }
+.btn-ghost { background: transparent; color: var(--brand-ink); border-color: color-mix(in srgb, var(--brand-ink) 55%, transparent); }
+.btn-brand { background: var(--brand); color: var(--brand-ink); }
+.btn-line { background: var(--surface); color: var(--ink); border-color: var(--line); }
+
+section.block { padding-block: 3.5rem 0; }
+.section-head { display: grid; gap: .5rem; margin-bottom: 1.5rem; max-width: 44em; }
+.section-head h2 { font-size: clamp(24px, 3.4vw, 30px); }
+.section-head p { color: var(--muted); }
+
+/* facts */
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: grid; gap: .6rem; align-content: start; }
+.fact h3 { font-size: 18px; }
+.fact p { color: var(--muted); font-size: 15px; }
+.stat { display: flex; align-items: baseline; gap: .6rem; font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+.stat .from { font-size: 28px; color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; }
+.stat .to { font-size: 44px; font-weight: 700; color: var(--accent); }
+.seteuk { display: grid; gap: 8px; font-size: 14px; }
+.seteuk div { border-radius: 10px; padding: 10px 12px; background: var(--tint); }
+.seteuk div.good { background: var(--accent-soft); font-weight: 500; }
+.seteuk b { font-family: var(--font-display); margin-right: .4em; }
+
+/* self check */
+.check { background: var(--tint); border-radius: var(--radius); padding: 24px; display: grid; gap: 14px; }
+.check ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; font-size: 17px; font-weight: 500; }
+.check .hint { color: var(--muted); font-size: 15px; }
+
+/* planner */
+.planner { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
+form.card, .result { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+form.card { display: grid; gap: 18px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field > label, .field > .lbl { font-weight: 700; font-size: 14px; }
+.field .sub { font-size: 13px; color: var(--muted); font-weight: 400; }
+input[type=text], select, textarea {
+  font: inherit; font-size: 15px; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 10px; padding: .55em .75em; width: 100%;
+}
+textarea { min-height: 70px; resize: vertical; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg label { position: relative; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.seg span { display: inline-block; font-size: 14px; padding: .35em .85em; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); }
+.seg input:checked + span { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); font-weight: 700; }
+.qrow { display: grid; gap: 6px; padding-top: 4px; }
+.qrow p { font-size: 14px; }
+.privacy { font-size: 13px; color: var(--muted); background: var(--tint); border-radius: 10px; padding: 10px 12px; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.result { display: grid; gap: 22px; min-width: 0; }
+.example-tag { justify-self: start; font-size: 12px; font-weight: 700; color: var(--warn); background: var(--accent-soft); border-radius: 999px; padding: .2em .8em; }
+.summary { display: grid; gap: 10px; }
+.summary h3 { font-size: 22px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 13px; border-radius: 999px; padding: .2em .75em; background: var(--tint); }
+.chip.warn { background: var(--accent-soft); color: var(--warn); font-weight: 700; }
+.chip.ok { color: var(--ok); font-weight: 700; }
+.priority { border: 1.5px solid var(--accent); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; }
+.priority h4 { margin: 0; font-family: var(--font-display); font-size: 16px; color: var(--accent); }
+.priority ul { margin: 0; padding-left: 1.2em; }
+
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.term { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 14px; }
+.rail { position: relative; display: flex; justify-content: center; }
+.rail::before { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.term:first-child .rail::before { top: 10px; }
+.term:last-child .rail::before { bottom: auto; height: 10px; }
+.dot { position: relative; margin-top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 3px solid var(--brand); }
+.term.now .dot { background: var(--accent); border-color: var(--accent); }
+.term-body { padding-bottom: 22px; display: grid; gap: 6px; min-width: 0; }
+.term-body h4 { margin: 0; font-family: var(--font-display); font-size: 17px; display: flex; flex-wrap: wrap; gap: .5em; align-items: baseline; }
+.term-body h4 small { font-family: var(--font-body); font-weight: 500; font-size: 13px; color: var(--muted); }
+.term-body ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: 15px; }
+.tag-now { font-size: 12px; color: var(--accent); font-weight: 700; }
+
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.box { background: var(--tint); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; min-width: 0; }
+.box h4 { margin: 0; font-family: var(--font-display); font-size: 15px; }
+.box ul { margin: 0; padding-left: 1.2em; font-size: 14px; display: grid; gap: 3px; }
+.note { font-size: 13px; color: var(--muted); }
+.result-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#copyStatus { font-size: 13px; color: var(--ok); }
+#copyFallback { width: 100%; min-height: 160px; font-size: 13px; }
+
+/* consult */
+.consult { background: var(--brand); color: var(--brand-ink); border-radius: var(--radius); padding: 28px; display: grid; gap: 12px; }
+.consult h2 { font-size: clamp(22px, 3vw, 28px); }
+.consult ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.consult .fill { background: color-mix(in srgb, var(--brand-ink) 12%, transparent); border-radius: 10px; padding: 10px 14px; font-size: 15px; }
+footer { padding-block: 3rem 3rem; color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
+
+/* sticky nav */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; scrollbar-width: none; }
+.nav a { flex: none; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; padding: .35em .8em; border-radius: 999px; }
+.nav a:hover, .nav a:focus-visible { color: var(--ink); background: var(--tint); outline: none; }
+section.block { scroll-margin-top: 64px; }
+
+/* grade bars */
+.dist { display: grid; gap: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.dist-row { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 12px; align-items: center; }
+.dist-row .name { font-family: var(--font-display); font-weight: 600; font-size: 15px; }
+.bar { display: flex; height: 38px; border-radius: 8px; overflow: hidden; gap: 2px; }
+.bar span { display: flex; align-items: center; justify-content: center; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink); background: var(--tint); min-width: 0; overflow: hidden; white-space: nowrap; }
+.bar span.top { background: var(--accent); color: #1b1206; font-weight: 700; }
+.dist .legend { font-size: 13px; color: var(--muted); }
+.reflect { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.reflect .box h4 { display: flex; gap: .5em; align-items: center; }
+.pill { font-size: 12px; font-weight: 700; border-radius: 999px; padding: .1em .7em; font-family: var(--font-body); }
+.pill.in { background: var(--brand); color: var(--brand-ink); }
+.pill.out { background: var(--line); color: var(--muted); }
+
+/* topic steps + AI guide */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
+.steps li { counter-increment: s; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 6px; align-content: start; }
+.steps li::before { content: counter(s); font-family: var(--font-display); font-weight: 700; font-size: 15px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: var(--brand-ink); }
+.steps h3 { font-size: 17px; }
+.steps p { font-size: 15px; color: var(--muted); }
+.steps .ex { font-size: 14px; color: var(--ink); background: var(--tint); border-radius: 8px; padding: 8px 10px; }
+.ai { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.ai .box.do h4 { color: var(--ok); }
+.ai .box.dont h4 { color: var(--warn); }
+
+/* faq */
+.faq { display: grid; gap: 10px; }
+.faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 18px; }
+.faq summary { cursor: pointer; font-weight: 700; padding: 14px 0; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--accent); font-size: 20px; line-height: 1; }
+.faq details[open] summary::after { content: "−"; }
+.faq summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.faq details p { padding-bottom: 16px; color: var(--muted); }
+
+/* prep */
+.prep { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.prep label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.prep input { margin-top: .35em; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.consult .prep-wrap { border-top: 1px solid color-mix(in srgb, var(--brand-ink) 25%, transparent); padding-top: 14px; display: grid; gap: 10px; }
+.consult h3 { font-size: 17px; }
+
+@media (max-width: 860px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .reflect, .ai { grid-template-columns: minmax(0, 1fr); } .dist-row { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+
+@media (max-width: 860px) {
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .planner { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) { .two { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) { .result { transition: box-shadow .3s; } .result.flash { box-shadow: 0 0 0 3px var(--accent); } }
+
+/* students bar, tabs, grades, record */
+.students { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.stu { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: .35em .9em; cursor: pointer; }
+.stu[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); font-weight: 700; }
+.stu.add { border-style: dashed; color: var(--muted); }
+.stu.del { margin-left: auto; color: var(--warn); border-color: transparent; background: transparent; }
+.confirm { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
+.btn-sm { font-size: 13px; padding: .45em 1em; justify-self: start; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: -4px 0 0; }
+.tab { font: inherit; font-size: 15px; font-weight: 600; background: none; border: none; color: var(--muted); padding: .5em .9em; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tab:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.pane { display: grid; gap: 18px; }
+[hidden] { display: none !important; }
+.pane-hint { font-size: 14px; color: var(--muted); }
+.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.table-scroll { overflow-x: auto; }
+table.grades, table.list { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table.grades th, table.grades td { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: center; font-size: 14px; }
+table.grades th { font-weight: 700; color: var(--muted); font-size: 13px; }
+table.grades td:first-child, table.grades th:first-child { text-align: left; white-space: nowrap; font-weight: 700; color: var(--ink); }
+table.grades select { padding: .3em .2em; font-size: 14px; width: 3.6em; text-align: center; }
+table.grades .avg { font-weight: 700; color: var(--accent); }
+.seteuk-list { display: grid; gap: 10px; }
+.seteuk-item { display: grid; gap: 6px; background: var(--tint); border-radius: 10px; padding: 10px; }
+.seteuk-item .top { display: flex; gap: 8px; align-items: center; }
+.seteuk-item input { flex: 1; min-width: 0; }
+.seteuk-item .rm { font: inherit; font-size: 13px; color: var(--warn); background: none; border: none; cursor: pointer; padding: .3em .5em; }
+.save-box { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
+.consent { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+.consent input { margin-top: .35em; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.save-status { font-size: 14px; color: var(--muted); align-self: center; }
+.save-status.ok { color: var(--ok); }
+.save-status.err { color: var(--warn); }
+.diag { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.diag div { background: var(--tint); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; }
+.diag b { font-family: var(--font-display); font-size: 22px; font-variant-numeric: tabular-nums; }
+.diag span { font-size: 12px; color: var(--muted); }
+.trend { display: flex; gap: 6px; align-items: flex-end; height: 70px; }
+.trend .col { flex: 1; display: grid; gap: 4px; justify-items: center; font-size: 11px; color: var(--muted); }
+.trend .b { width: 100%; max-width: 34px; background: var(--brand); border-radius: 4px 4px 0 0; }
+.muted { color: var(--muted); }
+
+/* admin */
+.admin { padding-block: 2.5rem 3rem; display: grid; gap: 20px; }
+.admin-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+.admin-head h1 { font-size: 30px; }
+.admin-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-tools input, .admin-tools select { width: auto; min-width: 0; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 2px; }
+.kpi b { font-family: var(--font-display); font-size: 26px; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 13px; color: var(--muted); }
+.admin-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; min-width: 0; }
+table.list th, table.list td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); font-size: 14px; white-space: nowrap; }
+table.list th { font-size: 12px; color: var(--muted); font-weight: 700; }
+table.list tbody tr { cursor: pointer; }
+table.list tbody tr:hover, table.list tbody tr.sel { background: var(--tint); }
+table.list tbody tr:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.flag { font-size: 12px; font-weight: 700; border-radius: 999px; padding: .1em .6em; background: var(--accent-soft); color: var(--warn); }
+.flag.good { background: var(--tint); color: var(--ok); }
+.detail { display: grid; gap: 16px; }
+.detail h2 { font-size: 22px; }
+.detail h3 { font-size: 15px; margin-bottom: 4px; }
+.rec-text { white-space: pre-wrap; font-size: 14px; background: var(--tint); border-radius: 10px; padding: 10px 12px; }
+.empty { color: var(--muted); padding: 24px; text-align: center; }
+
+@media (max-width: 860px) { .admin-grid { grid-template-columns: minmax(0, 1fr); } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .field-row, .diag { grid-template-columns: minmax(0, 1fr); } }
+
+/* refinement pass */
+.hero .wrap { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; column-gap: 40px; }
+.hero-copy { display: grid; gap: 1.25rem; min-width: 0; }
+.hero-card { background: var(--surface); color: var(--ink); border-radius: 18px; padding: 18px 18px 6px; box-shadow: 0 18px 40px rgba(0,0,0,.22); display: grid; gap: 10px; min-width: 0; transform: rotate(1.2deg); }
+.hero-card .hc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hero-card .hc-top b { font-family: var(--font-display); font-size: 16px; }
+.hero-card .hc-top span { font-size: 11px; color: var(--warn); background: var(--accent-soft); border-radius: 999px; padding: .1em .6em; font-weight: 700; }
+.hero-card .hc-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.hero-card .hc-stats div { background: var(--tint); border-radius: 8px; padding: 6px 8px; display: grid; }
+.hero-card .hc-stats b { font-family: var(--font-display); font-size: 18px; font-variant-numeric: tabular-nums; }
+.hero-card .hc-stats small { font-size: 10.5px; color: var(--muted); }
+.hero-card .timeline .term-body { padding-bottom: 10px; }
+.hero-card .term-body h4 { font-size: 14px; }
+.hero-card .term-body ul { font-size: 12.5px; }
+@media (max-width: 860px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); } .hero-card { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-card { transform: none; } }
+
+.tab-count { display: inline-block; margin-left: .35em; font-size: 11px; font-weight: 700; border-radius: 999px; padding: .05em .55em; background: var(--tint); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tab-count.done { background: var(--accent-soft); color: var(--warn); }
+@media (min-width: 861px) {
+  .result { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 64px); max-height: calc(100vh - 84px); overflow: auto; overscroll-behavior: contain; }
+}
+.draft-banner { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--accent-soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-bottom: 14px; }
+.draft-banner span { flex: 1 1 220px; }
+.counter { font-size: 12px; color: var(--muted); justify-self: end; font-variant-numeric: tabular-nums; }
+
+table.list th button { font: inherit; font-weight: 700; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
+table.list th button[aria-sort="ascending"]::after { content: " ▲"; font-size: 9px; }
+table.list th button[aria-sort="descending"]::after { content: " ▼"; font-size: 9px; }
+.status { font-size: 12px; font-weight: 700; border-radius: 999px; padding: .1em .6em; white-space: nowrap; }
+.status.new { background: var(--accent-soft); color: var(--warn); }
+.status.contacted { background: var(--tint); color: var(--ink); }
+.status.booked { background: var(--brand); color: var(--brand-ink); }
+.status.done { background: var(--tint); color: var(--ok); }
+.admin-tools { align-items: center; }
+.admin-tools .spacer { flex: 1; }
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: .6em 1.1em; border-radius: 999px; font-size: 14px; z-index: 20; }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+   <div class="hero-copy">
+    <span class="eyebrow">고등 학부모님을 위한 생기부 안내</span>
+    <h1>우리 아이 생기부,<br>이대로 괜찮을까요?</h1>
+    <p>내신 5등급제가 시작되면서 대학이 학생을 고르는 기준이 바뀌었습니다. 세미나에서 다룬 핵심을 정리했고, 아래에서 우리 아이 학년과 희망 진로를 넣으면 학기별 로드맵을 바로 만들어 볼 수 있습니다.</p>
+    <div class="hero-actions">
+      <a class="btn btn-accent" href="#planner">학생 정보 입력하기</a>
+      <a class="btn btn-ghost" href="#check">3분 자가진단</a>
+    </div>
+   </div>
+   <aside class="hero-card" aria-label="로드맵 결과 예시">
+     <div class="hc-top"><b>민지의 생기부 로드맵</b><span>예시</span></div>
+     <div class="hc-stats">
+       <div><b>1.8</b><small>평균 등급</small></div>
+       <div><b>2</b><small>세특 과목</small></div>
+       <div><b>3</b><small>진로 연계 기록</small></div>
+     </div>
+     <ol class="timeline">
+       <li class="term now"><div class="rail"><span class="dot"></span></div><div class="term-body"><h4>이번 겨울방학 <span class="tag-now">지금</span></h4><ul><li>1학년 생기부에서 빈 곳 표시하기</li><li>간호 쪽 탐구 주제 1개 정하기</li></ul></div></li>
+       <li class="term"><div class="rail"><span class="dot"></span></div><div class="term-body"><h4>고2 1학기</h4><ul><li>주제를 수행평가 2과목에 연결</li></ul></div></li>
+       <li class="term"><div class="rail"><span class="dot"></span></div><div class="term-body"><h4>고2 2학기</h4><ul><li>3학년 과목을 권장과목과 맞추기</li></ul></div></li>
+     </ol>
+   </aside>
+  </div>
+</header>
+
+<nav class="nav" aria-label="페이지 메뉴">
+  <div class="wrap">
+    <a href="#why">핵심 요약</a>
+    <a href="#change">2028 대입 한눈에</a>
+    <a href="#check">자가진단</a>
+    <a href="#topic">주제 고르기·AI</a>
+    <a href="#planner">학생 정보·로드맵</a>
+    <a href="#faq">자주 묻는 질문</a>
+    <a href="#consult">상담 안내</a>
+    <a href="#admin" id="adminLink" hidden>관리자</a>
+  </div>
+</nav>
+
+<main class="wrap" id="mainView">
+  <section class="block" id="why">
+    <div class="section-head">
+      <span class="eyebrow">왜 지금 생기부인가</span>
+      <h2>숫자가 비슷해지면, 기록이 합격을 가릅니다</h2>
+    </div>
+    <div class="facts">
+      <article class="fact">
+        <h3>내신 1등급이 두 배 넘게 늘었습니다</h3>
+        <div class="stat" aria-label="1등급 비율 4퍼센트에서 10퍼센트로"><span class="from">4%</span><span class="to">10%</span></div>
+        <p>2025년 고1부터 내신이 9등급에서 5등급으로 바뀌어, 1등급이 상위 4%에서 상위 10%가 됐습니다. 대학은 등급만으로 학생을 가르기 어려워졌습니다.</p>
+      </article>
+      <article class="fact">
+        <h3>대학은 '세특'을 읽습니다</h3>
+        <div class="seteuk">
+          <div><b>A</b>수업에 성실히 참여하며 발표를 잘함.</div>
+          <div class="good"><b>B</b>수업 중 생긴 의문을 자료로 찾아보고, 자기 주제로 넓혀 발표함.</div>
+        </div>
+        <p>세부능력 및 특기사항(세특)은 선생님이 쓰지만, 아이가 수업에서 보여 준 것만 적힙니다. 학기가 끝나면 고칠 수 없습니다.</p>
+      </article>
+      <article class="fact">
+        <h3>AI가 생각을 대신하면 면접에서 드러납니다</h3>
+        <p>AI로 쓴 보고서는 생기부에선 멋져 보여도, 면접관이 "이 주제를 왜 골랐어요?"라고 물으면 아이가 답하지 못합니다. AI를 끊을 필요는 없습니다. 주제와 결론은 아이가 정하게 하면 됩니다.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="change">
+    <div class="section-head">
+      <span class="eyebrow">2028 대입 한눈에</span>
+      <h2>등급 구간이 넓어지고, 생기부에서 보는 항목은 줄었습니다</h2>
+      <p>내신은 같은 등급 안에 더 많은 학생이 모이고, 생기부는 수업 기록(세특)의 비중이 커졌습니다.</p>
+    </div>
+    <div class="dist" role="img" aria-label="내신 등급별 학생 비율. 9등급제는 1등급부터 4, 7, 12, 17, 20, 17, 12, 7, 4퍼센트. 5등급제는 10, 24, 32, 24, 10퍼센트.">
+      <div class="dist-row">
+        <span class="name">9등급제</span>
+        <div class="bar">
+          <span class="top" style="flex:4">4</span><span style="flex:7">7</span><span style="flex:12">12</span><span style="flex:17">17</span><span style="flex:20">20</span><span style="flex:17">17</span><span style="flex:12">12</span><span style="flex:7">7</span><span style="flex:4">4</span>
+        </div>
+      </div>
+      <div class="dist-row">
+        <span class="name">5등급제</span>
+        <div class="bar">
+          <span class="top" style="flex:10">10</span><span style="flex:24">24</span><span style="flex:32">32</span><span style="flex:24">24</span><span style="flex:10">10</span>
+        </div>
+      </div>
+      <p class="legend">단위: %. 왼쪽부터 1등급이고, 주황색이 1등급 구간입니다. 5등급제는 2025년 고1부터 적용됩니다.</p>
+    </div>
+    <div class="reflect">
+      <div class="box">
+        <h4><span class="pill in">대입 반영</span>대학이 읽는 기록</h4>
+        <ul>
+          <li>교과 성적과 과목별 세부능력 및 특기사항(세특)</li>
+          <li>창의적 체험활동 (자율·동아리·진로)</li>
+          <li>행동특성 및 종합의견</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4><span class="pill out">미반영</span>이제 대입에 쓰이지 않는 것</h4>
+        <ul>
+          <li>자기소개서 (폐지)</li>
+          <li>교내 수상경력, 독서활동</li>
+          <li>자율동아리, 개인 봉사활동 실적</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note" style="margin-top:10px">결국 대부분의 기록이 '수업 안에서' 만들어집니다. 정확한 반영 방식은 지원 대학의 모집요강으로 확인하세요.</p>
+  </section>
+
+  <section class="block" id="check">
+    <div class="section-head">
+      <span class="eyebrow">3분 자가진단</span>
+      <h2>오늘 밤, 아이에게 물어보세요</h2>
+      <p>혼내는 말투가 아니라 궁금해서 묻는 말투로 물어봐 주세요. 아이의 대답은 아래 로드맵 만들기에도 넣을 수 있습니다.</p>
+    </div>
+    <div class="check">
+      <ol>
+        <li>"이번 수행평가 주제, 왜 그걸로 골랐어?"</li>
+        <li>"하다가 막힌 부분은 어디였어?"</li>
+        <li>"다음에 더 알아보고 싶은 건 뭐야?"</li>
+      </ol>
+      <p class="hint">세 질문에 모두 자기 말로 답하면 잘하고 있는 겁니다. 하나라도 머뭇거리면 주제를 스스로 고르는 연습부터 시작하면 됩니다.</p>
+    </div>
+  </section>
+
+  <section class="block" id="topic">
+    <div class="section-head">
+      <span class="eyebrow">수행평가 주제 고르기</span>
+      <h2>좋은 세특은 아이의 질문 하나에서 시작합니다</h2>
+      <p>주제를 대신 정해 주기보다, 아래 순서로 아이에게 질문을 던져 주세요.</p>
+    </div>
+    <ol class="steps">
+      <li>
+        <h3>궁금한 것 찾기</h3>
+        <p>수업에서 "왜 그렇지?" 싶었던 순간을 떠올립니다.</p>
+        <p class="ex">"생명과학 시간에 면역 배울 때 뭐가 제일 신기했어?"</p>
+      </li>
+      <li>
+        <h3>자료로 파고들기</h3>
+        <p>책, 기사, 통계로 답을 찾아보고, 막힌 부분을 기록합니다.</p>
+        <p class="ex">"찾아보니까 예상과 달랐던 점이 있었어?"</p>
+      </li>
+      <li>
+        <h3>진로와 잇기</h3>
+        <p>알게 된 것을 희망 진로나 다른 과목과 연결해 다음 질문을 만듭니다.</p>
+        <p class="ex">"그게 간호사가 하는 일이랑은 어떻게 이어질까?"</p>
+      </li>
+    </ol>
+    <div class="ai">
+      <div class="box do">
+        <h4>AI, 이렇게는 써도 됩니다</h4>
+        <ul>
+          <li>낯선 개념을 쉽게 설명해 달라고 할 때</li>
+          <li>참고할 자료나 책을 찾을 때</li>
+          <li>내가 쓴 글의 맞춤법을 확인할 때</li>
+        </ul>
+      </div>
+      <div class="box dont">
+        <h4>이건 아이가 직접 해야 합니다</h4>
+        <ul>
+          <li>주제를 정하는 것</li>
+          <li>결론과 자기 생각을 쓰는 것</li>
+          <li>발표 대본을 만드는 것</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="planner">
+    <div class="section-head">
+      <span class="eyebrow">학생 정보 · 로드맵</span>
+      <h2>성적과 생기부를 넣으면 로드맵이 나옵니다</h2>
+      <p>기본 정보, 성적, 생기부를 차례로 입력하고 저장하세요. 오른쪽 로드맵과 생기부 진단은 입력하는 대로 바뀝니다.</p>
+    </div>
+
+    <div class="draft-banner" id="draftBanner" hidden><span>저장하지 않고 닫은 입력 내용이 있습니다.</span><button type="button" class="btn btn-line btn-sm" id="draftLoad">이어서 쓰기</button><button type="button" class="btn btn-line btn-sm" id="draftDrop">버리기</button></div>
+    <div class="students" id="studentBar" aria-label="학생 선택"></div>
+
+    <div class="planner">
+      <form class="card" id="form" novalidate>
+        <div class="tabs" role="tablist" aria-label="입력 항목">
+          <button type="button" role="tab" class="tab" id="tab-basic" aria-selected="true" aria-controls="pane-basic">기본 정보<span class="tab-count" id="cnt-basic"></span></button>
+          <button type="button" role="tab" class="tab" id="tab-grades" aria-selected="false" aria-controls="pane-grades">성적<span class="tab-count" id="cnt-grades"></span></button>
+          <button type="button" role="tab" class="tab" id="tab-record" aria-selected="false" aria-controls="pane-record">생기부<span class="tab-count" id="cnt-record"></span></button>
+        </div>
+
+        <div class="pane" id="pane-basic" role="tabpanel" aria-labelledby="tab-basic">
+          <div class="field-row">
+            <div class="field">
+              <label for="name">학생 이름</label>
+              <input type="text" id="name" maxlength="20" placeholder="예: 김민지">
+            </div>
+            <div class="field">
+              <label for="school">학교 <span class="sub">(선택)</span></label>
+              <input type="text" id="school" maxlength="30" placeholder="예: ○○고등학교">
+            </div>
+          </div>
+          <div class="field">
+            <span class="lbl" id="gradeLbl">현재 학년 <span class="sub">(2026년 12월 기준)</span></span>
+            <div class="seg" role="radiogroup" aria-labelledby="gradeLbl">
+              <label><input type="radio" name="grade" id="g-pre" value="pre"><span>중3 (예비고1)</span></label>
+              <label><input type="radio" name="grade" id="g-1" value="g1"><span>고1</span></label>
+              <label><input type="radio" name="grade" id="g-2" value="g2"><span>고2</span></label>
+              <label><input type="radio" name="grade" id="g-3" value="g3"><span>고3</span></label>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="field">희망 계열</label>
+              <select id="field"></select>
+            </div>
+            <div class="field">
+              <label for="major">희망 학과 <span class="sub">(선택)</span></label>
+              <input type="text" id="major" maxlength="30" placeholder="예: 간호학과">
+            </div>
+          </div>
+          <div class="field">
+            <span class="lbl" id="trackLbl">관심 있는 전형</span>
+            <div class="seg" role="radiogroup" aria-labelledby="trackLbl">
+              <label><input type="radio" name="track" id="t-jong" value="jong"><span>학생부종합</span></label>
+              <label><input type="radio" name="track" id="t-gyo" value="gyo"><span>학생부교과</span></label>
+              <label><input type="radio" name="track" id="t-jeong" value="jeong"><span>정시</span></label>
+              <label><input type="radio" name="track" id="t-none" value="none"><span>아직 모름</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <span class="lbl">자가진단 결과</span>
+            <div class="qrow" id="qs"></div>
+          </div>
+          <div class="field">
+            <label for="interest">요즘 관심 있는 것 <span class="sub">(선택)</span></label>
+            <input type="text" id="interest" maxlength="40" placeholder="예: 병원 봉사, 사람 돕는 일">
+          </div>
+          <div class="field">
+            <label for="memo">상담 때 묻고 싶은 것 <span class="sub">(선택)</span></label>
+            <textarea id="memo" maxlength="300" placeholder="예: 생명과학을 2학년에 꼭 들어야 하나요?"></textarea>
+          </div>
+        </div>
+
+        <div class="pane" id="pane-grades" role="tabpanel" aria-labelledby="tab-grades" hidden>
+          <p class="pane-hint" id="scaleHint"></p>
+          <div class="table-scroll"><table class="grades" id="gradesTable"></table></div>
+          <p class="note">등급을 모르는 칸은 비워 두세요. 평균은 입력한 칸만으로 계산합니다.</p>
+        </div>
+
+        <div class="pane" id="pane-record" role="tabpanel" aria-labelledby="tab-record" hidden>
+          <p class="pane-hint">생기부 원문을 그대로 붙여 넣으면 됩니다. 과목별 세특은 필요한 만큼 추가하세요.</p>
+          <div class="field">
+            <span class="lbl">과목별 세부능력 및 특기사항 (세특)</span>
+            <div id="seteukList" class="seteuk-list"></div>
+            <button type="button" class="btn btn-line btn-sm" id="addSeteuk">+ 세특 과목 추가</button>
+          </div>
+          <div class="field">
+            <label for="rec-auto">창의적 체험활동 · 자율활동</label>
+            <textarea id="rec-auto" maxlength="1500"></textarea>
+          </div>
+          <div class="field">
+            <label for="rec-club">창의적 체험활동 · 동아리활동</label>
+            <textarea id="rec-club" maxlength="1500"></textarea>
+          </div>
+          <div class="field">
+            <label for="rec-career">창의적 체험활동 · 진로활동</label>
+            <textarea id="rec-career" maxlength="1500"></textarea>
+          </div>
+          <div class="field">
+            <label for="rec-behavior">행동특성 및 종합의견</label>
+            <textarea id="rec-behavior" maxlength="1500"></textarea>
+          </div>
+        </div>
+
+        <div class="save-box">
+          <label class="consent"><input type="checkbox" id="consent"> 입력한 학생 정보를 상담 목적으로 담당 컨설턴트와 관리자가 보는 데 동의합니다.</label>
+          <p class="privacy" id="privacyNote">저장한 정보는 입력한 본인과 담당 컨설턴트·관리자만 볼 수 있습니다.</p>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-brand" id="saveBtn">저장하기</button>
+            <span class="save-status" id="saveStatus" role="status"></span>
+          </div>
+        </div>
+      </form>
+
+      <div class="result" id="result" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="block" id="faq">
+    <div class="section-head">
+      <span class="eyebrow">자주 묻는 질문</span>
+      <h2>세미나에서 많이 나온 질문</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>고3인데 지금 해도 늦지 않나요?</summary>
+        <p>이미 쓰인 기록은 바꿀 수 없습니다. 하지만 면접에서 그 기록을 내 말로 설명하는 준비는 지금부터 할 수 있고, 남은 학기 기록을 앞의 흐름과 잇는 것도 가능합니다.</p>
+      </details>
+      <details>
+        <summary>아이가 진로를 아직 못 정했어요.</summary>
+        <p>진로를 '정하는' 것보다 관심 분야를 '좁히는' 것이 먼저입니다. 진로가 중간에 바뀌어도, 탐구가 어떻게 이어졌는지가 보이면 충분합니다.</p>
+      </details>
+      <details>
+        <summary>AI를 아예 못 쓰게 해야 하나요?</summary>
+        <p>금지보다 사용법이 중요합니다. 개념 설명이나 자료 찾기에는 쓰되, 주제와 결론은 아이가 정하게 해 주세요. 위의 'AI 사용 가이드'를 참고하세요.</p>
+      </details>
+      <details>
+        <summary>교과 학원에 다니는데 컨설팅이 또 필요한가요?</summary>
+        <p>교과 학원은 성적을 올리는 곳이고, 컨설팅은 생기부의 방향을 잡는 일입니다. 과목 선택이나 탐구 흐름이 고민이라면 컨설팅이 도움이 됩니다.</p>
+      </details>
+      <details>
+        <summary>수능 과목이 줄었으면 미적분Ⅱ나 기하는 안 들어도 되나요?</summary>
+        <p>2028 수능 범위에서는 빠졌지만, 자연·공학 계열 대학 중에는 학교에서 이 과목을 이수했는지 보는 곳이 있습니다. 희망 대학의 권장과목 안내를 꼭 확인하세요.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="block" id="consult">
+    <div class="consult">
+      <span class="eyebrow" style="color: var(--accent-soft)">1:1 생기부 진단 상담</span>
+      <h2>로드맵을 우리 아이 생기부에 맞춰 보고 싶다면</h2>
+      <ul>
+        <li>지금까지의 생기부를 함께 읽고 강점과 빈칸을 찾습니다.</li>
+        <li>희망 전공에 맞춰 남은 학기의 과목 선택과 탐구 흐름을 짭니다.</li>
+        <li>아이가 주제를 스스로 고르고 수업에서 보여 줄 수 있게 돕습니다.</li>
+      </ul>
+      <p class="fill">신청 방법과 일정은 세미나 카카오톡방 공지를 확인해 주세요.</p>
+      <div class="prep-wrap">
+        <h3>상담 전에 준비해 주세요</h3>
+        <ul class="prep">
+          <li><label><input type="checkbox" id="prep-1">아이 생활기록부 사본 또는 화면 캡처</label></li>
+          <li><label><input type="checkbox" id="prep-2">학교 교육과정 편제표 (학교 홈페이지)</label></li>
+          <li><label><input type="checkbox" id="prep-3">최근 내신 성적표와 모의고사 성적표</label></li>
+          <li><label><input type="checkbox" id="prep-4">위에서 만든 로드맵 텍스트 (복사해 두기)</label></li>
+          <li><label><input type="checkbox" id="prep-5">자가진단 세 질문에 대한 아이의 대답</label></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="admin wrap" id="adminView" hidden>
+  <div class="admin-head">
+    <div>
+      <span class="eyebrow">관리자</span>
+      <h1>학생 관리</h1>
+      <p class="muted" id="adminSub">입력된 학생 정보를 모아 봅니다.</p>
+    </div>
+    <a class="btn btn-line" href="#home">학부모 화면으로</a>
+  </div>
+  <div id="adminBody"></div>
+</section>
+
+<footer class="wrap">
+  <span>입시 컨설턴트 최지선 · 고등맘 생기부 세미나 자료</span>
+  <span>이 로드맵은 일반적인 방향을 안내합니다. 과목 이름과 개설 여부는 학교 교육과정 편제표, 대학별 권장과목은 각 대학 입학처 안내로 꼭 확인하세요.</span>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  /* ---------- reference data ---------- */
+  const FIELDS = {
+    med:   { label: "의약 (의·치·한·약·수의)", subjects: ["화학", "생명과학", "미적분", "확률과 통계"], topics: ["약이 몸에서 작용하는 원리", "감염병 확산을 수학으로 예측하기", "의료 윤리와 생명 존중"], kw: ["의학", "의료", "약", "질병", "세포", "면역", "생명", "환자", "바이러스", "유전"] },
+    nurse: { label: "간호·보건", subjects: ["생명과학", "화학", "확률과 통계", "보건 관련 교양"], topics: ["환자와의 의사소통", "야간 근무와 건강", "지역별 의료 접근성 통계"], kw: ["간호", "보건", "환자", "건강", "의료", "돌봄", "질병", "생명", "병원", "봉사"] },
+    eng:   { label: "공학 (기계·전자·컴퓨터 등)", subjects: ["물리학", "미적분", "기하", "정보"], topics: ["생활 속 센서의 원리", "알고리즘으로 문제 해결하기", "에너지 효율과 설계"], kw: ["공학", "설계", "회로", "프로그래밍", "코딩", "알고리즘", "로봇", "에너지", "기계", "센서", "인공지능"] },
+    sci:   { label: "자연과학 (수학·물리·화학·생명·지구)", subjects: ["물리학", "화학", "생명과학", "지구과학", "미적분"], topics: ["기후 데이터 분석", "실험 오차를 줄이는 방법", "생태계의 균형"], kw: ["실험", "탐구", "가설", "데이터", "기후", "물리", "화학", "생태", "증명", "분석"] },
+    biz:   { label: "경영·경제", subjects: ["경제", "확률과 통계", "미적분", "사회와 문화"], topics: ["물가와 가계 소비의 관계", "기업의 ESG 활동 비교", "행동경제학으로 본 소비 습관"], kw: ["경제", "경영", "시장", "기업", "소비", "금융", "마케팅", "물가", "투자", "ESG"] },
+    soc:   { label: "사회과학 (정치·행정·사회·심리)", subjects: ["사회와 문화", "정치", "윤리", "확률과 통계"], topics: ["청소년 정책과 참여", "SNS가 여론에 미치는 영향", "설문으로 본 학교 문화"], kw: ["사회", "정책", "정치", "심리", "여론", "설문", "인권", "제도", "법", "행정"] },
+    hum:   { label: "인문 (국문·사학·철학·어문)", subjects: ["문학", "역사", "윤리", "제2외국어"], topics: ["고전 속 인물의 선택", "번역할 때 사라지는 의미", "지역의 역사 기록 찾기"], kw: ["문학", "역사", "철학", "언어", "번역", "고전", "작품", "사상", "독서", "글쓰기"] },
+    edu:   { label: "교육 (사범·교대)", subjects: ["교육학", "사회와 문화", "희망 교과의 심화 과목", "윤리"], topics: ["좋은 설명의 조건", "학습 격차와 교육 정책", "또래 멘토링 효과"], kw: ["교육", "교사", "멘토링", "학습", "가르", "수업", "설명", "또래", "교수"] },
+    art:   { label: "예체능·디자인", subjects: ["미술·음악·체육 관련 진로 과목", "사회와 문화", "정보"], topics: ["작품 속 사회 이야기", "운동과 뇌 건강", "디지털 도구로 만드는 창작"], kw: ["디자인", "미술", "음악", "체육", "작품", "창작", "공연", "운동", "영상"] },
+    undecided: { label: "아직 모름", subjects: ["관심 가는 과목 2~3개를 먼저 정하기"], topics: ["가장 재미있었던 수업 단원 파고들기", "직업 인터뷰 해 보기", "관심 분야 책 한 권 읽고 질문 만들기"], kw: [] }
+  };
+  const QUESTIONS = ["주제를 왜 골랐는지 자기 말로 설명하나요?", "막힌 부분을 구체적으로 말하나요?", "다음에 알아보고 싶은 것이 있나요?"];
+  const ANSWERS = [["yes", "잘 답함"], ["hesitate", "머뭇거림"], ["unknown", "아직 안 물어봄"]];
+  const SUBJ = [["kor", "국어"], ["math", "수학"], ["eng", "영어"], ["soc", "사회"], ["sci", "과학"]];
+  const TERMS = { pre: [], g1: ["1-1", "1-2"], g2: ["1-1", "1-2", "2-1", "2-2"], g3: ["1-1", "1-2", "2-1", "2-2", "3-1"] };
+  const GRADE_LABEL = { pre: "중3 (예비고1)", g1: "고1", g2: "고2", g3: "고3" };
+  const TRACK_LABEL = { jong: "학생부종합", gyo: "학생부교과", jeong: "정시", none: "전형 미정" };
+  const ANS_LABEL = { yes: "잘 답함", hesitate: "머뭇거림", unknown: "안 물어봄", "": "미입력" };
+  const Q_SHORT = ["주제 이유", "막힌 부분", "다음 질문"];
+  const GENERIC = ["성실", "적극적으로 참여", "열심히", "우수함", "뛰어남", "모범"];
+  const LOCAL_KEY = "sgb-students-v2";
+  const DRAFT_KEY = "sgb-draft-v2";
+  const STATUS = { new: "신규", contacted: "연락함", booked: "상담 예약", done: "상담 완료" };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const uid = () => "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const scaleOf = (s) => (s.grade === "g3" ? 9 : 5);
+
+  function blankStudent() {
+    return { sid: uid(), name: "", school: "", grade: "g1", field: "undecided", major: "", track: "none", interest: "", memo: "",
+      q: ["", "", ""], grades: {}, rec: { seteuk: [{ subject: "", text: "" }], auto: "", club: "", career: "", behavior: "" }, updatedAt: "" };
+  }
+  const EXAMPLE = Object.assign(blankStudent(), {
+    sid: "example", name: "민지(예시)", grade: "g1", field: "nurse", major: "간호학과", track: "jong",
+    q: ["hesitate", "yes", "hesitate"], interest: "병원 봉사, 사람 돕는 일", memo: "생명과학을 2학년에 꼭 들어야 하나요?",
+    grades: { "1-1": { kor: 2, math: 2, eng: 1, soc: 2, sci: 3 }, "1-2": { kor: 2, math: 2, eng: 1, soc: 2, sci: 2 } },
+    rec: { seteuk: [
+      { subject: "통합과학", text: "수업에 성실히 참여하며 과제를 기한 내에 제출함." },
+      { subject: "국어", text: "‘환자와의 의사소통’을 주제로 발표하며, 병원 봉사에서 느낀 공감의 중요성을 사례로 설명함." }
+    ], auto: "", club: "보건 동아리에서 응급처치 교육 자료를 만들어 발표함.", career: "간호사 직업 탐색 활동에 참여함.", behavior: "" }
+  });
+
+  /* ---------- analysis ---------- */
+  function avgOf(s) {
+    const vals = [];
+    Object.values(s.grades || {}).forEach((t) => Object.values(t || {}).forEach((v) => { const n = Number(v); if (n > 0) vals.push(n); }));
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  }
+  function termAvg(t) {
+    const v = Object.values(t || {}).map(Number).filter((n) => n > 0);
+    return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  }
+  function band(s) {
+    const a = avgOf(s); if (a == null) return "unknown";
+    const x = scaleOf(s) === 9 ? a / 1.8 : a;
+    return x < 2 ? "1" : x < 3 ? "2" : x < 4 ? "3" : "4";
+  }
+  function analyze(s) {
+    const f = FIELDS[s.field] || FIELDS.undecided;
+    const se = (s.rec && s.rec.seteuk || []).filter((x) => (x.text || "").trim());
+    const hits = (t) => f.kw.some((k) => (t || "").includes(k));
+    const linked = se.filter((x) => hits(x.text)).length + (["auto", "club", "career"].filter((k) => hits(s.rec && s.rec[k])).length);
+    const thin = se.filter((x) => x.text.trim().length < 60 && GENERIC.some((g) => x.text.includes(g))).map((x) => x.subject || "과목 미입력");
+    return { f, seCount: se.length, linked, thin };
+  }
+
+  function plan(s) {
+    const { f, seCount, linked, thin } = analyze(s);
+    const goal = s.major || f.label;
+    const subj = f.subjects.slice(0, 3).join(", ");
+    const weak = s.q.filter((v) => v === "hesitate").length;
+    const asked = s.q.some((v) => v && v !== "unknown");
+    const topic = (s.interest ? `'${s.interest}'에서 출발한 ` : "") + "탐구 주제 1개";
+    const T = {
+      pre: [
+        { t: "이번 겨울방학", s: "중3 → 고1", now: true, items: ["고1 공통국어·공통수학 예습: 첫 시험이 상위 10% 안에 드느냐를 가릅니다", "진학할 고등학교의 교육과정 편제표 확인", `관심 분야 좁히기: ${f.label} 쪽 책이나 영상 2~3개 보기`] },
+        { t: "고1 1학기", s: "생기부 첫 학기", items: ["수행평가마다 '왜 이 주제인지' 한 줄 메모 남기기", `${topic}를 정해 한 과목 수행평가와 연결하기`, "수업 중 질문과 발표 기회 잡기"] },
+        { t: "고1 2학기", s: "2학년 과목 선택", items: [`2학년 과목 선택: ${goal} 기준으로 ${subj} 검토`, "희망 대학 입학처의 전공별 권장과목 안내 함께 보기", "1학기 탐구를 이어 가는 두 번째 질문 만들기"] },
+        { t: "고2", s: "흐름 굳히기", items: ["1학년에 시작한 주제를 심화 과목에서 확장", "3학년 과목 선택 전 생기부 흐름 점검"] }
+      ],
+      g1: [
+        { t: "이번 겨울방학", s: "고1 → 고2", now: true, items: ["1학년 생기부를 함께 읽고 진로와 이어지는 기록, 빈 곳 표시하기", `2학년 선택 과목 다시 확인: ${goal} 기준으로 ${subj}`, `${topic} 미리 정해 두기`] },
+        { t: "고2 1학기", s: "탐구 시작", items: ["정한 주제를 수행평가 1~2개 과목에 연결", "과목이 달라도 같은 관심사가 보이게 잇기", "AI는 자료 찾기에만, 주제와 결론은 스스로"] },
+        { t: "고2 2학기", s: "3학년 과목 선택", items: ["1학기 탐구에서 생긴 다음 질문으로 확장", "3학년 과목 선택: 희망 대학 권장과목과 맞는지 확인", "모의고사로 수능 최저 충족 가능성 점검"] },
+        { t: "고3 1학기", s: "마지막 학생부 학기", items: ["3년 흐름을 마무리하는 탐구 1개", "면접 대비: 내 활동을 내 말로 설명하는 연습"] }
+      ],
+      g2: [
+        { t: "이번 겨울방학", s: "고2 → 고3", now: true, items: ["1~2학년 생기부 전체 점검: 진로 흐름이 보이는지", "수시·정시 비중 결정: 내신, 모의고사, 생기부를 함께 놓고 판단", "목표 대학의 수능 최저 기준 확인 후 수능 계획"] },
+        { t: "고3 1학기", s: "마지막 학생부 기록", items: ["지금까지의 주제를 마무리하는 탐구 1개", "모든 활동을 '왜 했는지, 무엇을 배웠는지' 한 줄로 정리"] },
+        { t: "여름방학", s: "원서 전략", items: ["지원 대학 6곳 조합 짜기 (상향·적정·안정)", "면접 예상 질문에 소리 내 답해 보기"] },
+        { t: "9월~11월", s: "수시 원서·수능", items: ["수시 원서 접수, 면접 대비", "통합형 수능 첫 시행 학년: 평가원 예시 문항 풀어 보기"] }
+      ],
+      g3: [
+        { t: "지금", s: "수시 결과 대기·면접", now: true, items: ["남은 면접: 생기부 활동마다 '왜, 무엇을 배웠나' 답변 정리", "수시 결과에 따라 정시 지원 여부 결정"] },
+        { t: "12월~1월", s: "정시 원서", items: ["수능 성적으로 가·나·다군 지원 조합 짜기", "대학별 반영 비율과 가산점 확인"] },
+        { t: "합격 후", s: "입학 준비", items: ["전공 기초 과목 미리 살펴보기"] }
+      ]
+    }[s.grade] || [];
+
+    const pri = [];
+    if (weak >= 2) pri.push("주제를 스스로 고르는 연습이 가장 먼저입니다. 아이와 '왜?'를 세 번 묻는 대화부터 시작하세요.");
+    else if (weak === 1) pri.push("자가진단에서 한 가지를 머뭇거렸습니다. 그 부분이 생기부에서 비어 보일 수 있습니다.");
+    else if (asked) pri.push("자가진단 세 질문에 잘 답했습니다. 지금 흐름을 다음 학기로 이어 가세요.");
+    else pri.push("자가진단 세 질문을 아직 묻지 않았다면 먼저 물어보세요.");
+    if (seCount) pri.push(`입력한 기록 중 희망 진로와 이어지는 내용이 ${linked}건입니다.` + (linked < 2 ? " 진로와 연결된 탐구를 늘려야 합니다." : ""));
+    if (thin.length) pri.push(`${thin.join(", ")} 세특이 '성실히 참여' 같은 일반 문장 위주입니다. 이 과목에서 아이만의 질문을 만들어 보세요.`);
+    if (s.track === "gyo") pri.push("학생부교과도 수능 최저나 서류를 함께 보는 대학이 늘고 있어 기록을 챙겨야 합니다.");
+    if (s.track === "jeong") pri.push("정시를 생각해도 학교 수업 기록을 보는 대학이 있어 생기부를 놓으면 안 됩니다.");
+    if (s.track === "jong") pri.push("학생부종합은 과목 선택과 세특의 흐름이 승부처입니다.");
+    const b = band(s);
+    if (b === "3" || b === "4") pri.push("내신만으로 경쟁하기보다 생기부 흐름과 전형 조합을 함께 설계하는 것이 중요합니다.");
+    if (s.field === "undecided") pri.push("진로가 정해지지 않아도 괜찮습니다. 관심 과목 2~3개에서 탐구 흐름만 보이면 됩니다.");
+    return { f, goal, T, pri, seCount, linked, thin };
+  }
+
+  /* ---------- state ---------- */
+  let db = null, user = null, me = null, isAdmin = false;
+  let students = [], cur = null, showingExample = false, dirty = false;
+
+  /* ---------- form building ---------- */
+  const fieldSel = $("field");
+  Object.entries(FIELDS).forEach(([k, v]) => { const o = document.createElement("option"); o.value = k; o.textContent = v.label; fieldSel.appendChild(o); });
+  QUESTIONS.forEach((q, i) => {
+    const row = document.createElement("div");
+    row.innerHTML = `<p>${i + 1}. ${esc(q)}</p><div class="seg" role="radiogroup" aria-label="${esc(q)}">` +
+      ANSWERS.map(([v, t]) => `<label><input type="radio" name="q${i}" id="q${i}-${v}" value="${v}"><span>${t}</span></label>`).join("") + `</div>`;
+    $("qs").appendChild(row);
+  });
+  const radio = (n) => { const c = document.querySelector(`input[name="${n}"]:checked`); return c ? c.value : ""; };
+  const setRadio = (n, v) => { document.querySelectorAll(`input[name="${n}"]`).forEach((r) => (r.checked = r.value === v)); };
+
+  // tabs
+  const tabs = ["basic", "grades", "record"];
+  tabs.forEach((t) => $("tab-" + t).addEventListener("click", () => selectTab(t)));
+  function selectTab(t) {
+    tabs.forEach((x) => { $("tab-" + x).setAttribute("aria-selected", String(x === t)); $("pane-" + x).hidden = x !== t; });
+  }
+  document.querySelector(".tabs").addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const i = tabs.findIndex((x) => $("tab-" + x).getAttribute("aria-selected") === "true");
+    const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+    selectTab(n); $("tab-" + n).focus();
+  });
+
+  function renderGrades() {
+    const terms = TERMS[cur.grade] || [];
+    const sc = scaleOf(cur);
+    $("scaleHint").textContent = terms.length ? `${GRADE_LABEL[cur.grade]} 기준 ${sc}등급제로 입력합니다. 주요 교과의 학기별 등급을 골라 주세요.` : "중3은 아직 고등학교 성적이 없습니다. 고1 1학기부터 입력할 수 있어요.";
+    const opts = (v) => `<option value=""></option>` + Array.from({ length: sc }, (_, i) => `<option value="${i + 1}"${Number(v) === i + 1 ? " selected" : ""}>${i + 1}</option>`).join("");
+    $("gradesTable").innerHTML = terms.length ? `<thead><tr><th>학기</th>${SUBJ.map(([, l]) => `<th>${l}</th>`).join("")}<th>평균</th></tr></thead><tbody>` +
+      terms.map((t) => { const g = cur.grades[t] || {}; const a = termAvg(g);
+        return `<tr><td>${t.replace("-", "학년 ")}학기</td>${SUBJ.map(([k, l]) => `<td><select id="gr-${t}-${k}" data-term="${t}" data-sub="${k}" aria-label="${t} ${l}">${opts(g[k])}</select></td>`).join("")}<td class="avg">${a ? a.toFixed(1) : "-"}</td></tr>`; }).join("") + `</tbody>` : "";
+  }
+  $("gradesTable").addEventListener("change", (e) => {
+    const el = e.target; if (!el.dataset.term) return;
+    const t = el.dataset.term; cur.grades[t] = cur.grades[t] || {};
+    if (el.value) cur.grades[t][el.dataset.sub] = Number(el.value); else delete cur.grades[t][el.dataset.sub];
+    changed(); renderGrades();
+  });
+
+  function renderSeteuk() {
+    const list = cur.rec.seteuk;
+    $("seteukList").innerHTML = list.map((x, i) => `
+      <div class="seteuk-item">
+        <div class="top"><input type="text" id="se-sub-${i}" data-i="${i}" data-k="subject" maxlength="20" placeholder="과목 (예: 국어)" value="${esc(x.subject)}" aria-label="세특 ${i + 1} 과목">
+        <button type="button" class="rm" data-rm="${i}" aria-label="세특 ${i + 1} 삭제">삭제</button></div>
+        <textarea id="se-txt-${i}" data-i="${i}" data-k="text" maxlength="1500" placeholder="세특 원문을 붙여 넣으세요" aria-label="세특 ${i + 1} 내용">${esc(x.text)}</textarea>
+      </div>`).join("");
+  }
+  $("seteukList").addEventListener("input", (e) => { const el = e.target; if (el.dataset.k) { cur.rec.seteuk[Number(el.dataset.i)][el.dataset.k] = el.value; changed(); } });
+  $("seteukList").addEventListener("click", (e) => { const i = e.target.dataset.rm; if (i != null) { cur.rec.seteuk.splice(Number(i), 1); if (!cur.rec.seteuk.length) cur.rec.seteuk.push({ subject: "", text: "" }); changed(); renderSeteuk(); } });
+  $("addSeteuk").addEventListener("click", () => { cur.rec.seteuk.push({ subject: "", text: "" }); renderSeteuk(); $("se-sub-" + (cur.rec.seteuk.length - 1)).focus(); });
+
+  const simple = { name: "name", school: "school", major: "major", interest: "interest", memo: "memo" };
+  const recKeys = { "rec-auto": "auto", "rec-club": "club", "rec-career": "career", "rec-behavior": "behavior" };
+  function fill() {
+    Object.entries(simple).forEach(([id, k]) => ($(id).value = cur[k] || ""));
+    Object.entries(recKeys).forEach(([id, k]) => ($(id).value = cur.rec[k] || ""));
+    setRadio("grade", cur.grade); setRadio("track", cur.track); fieldSel.value = cur.field;
+    cur.q.forEach((v, i) => setRadio("q" + i, v));
+    renderGrades(); renderSeteuk();
+  }
+  $("form").addEventListener("input", (e) => {
+    const id = e.target.id;
+    if (simple[id]) cur[simple[id]] = e.target.value;
+    else if (recKeys[id]) cur.rec[recKeys[id]] = e.target.value;
+    else return;
+    changed();
+  });
+  $("form").addEventListener("change", (e) => {
+    const n = e.target.name;
+    if (n === "grade") { cur.grade = e.target.value; renderGrades(); }
+    else if (n === "track") cur.track = e.target.value;
+    else if (/^q\d$/.test(n)) cur.q[Number(n[1])] = e.target.value;
+    else if (e.target.id === "field") cur.field = e.target.value;
+    else return;
+    changed();
+  });
+
+  function changed() {
+    dirty = true;
+    if (showingExample) { showingExample = false; cur.sid = uid(); if (cur.name === "민지(예시)") { cur.name = ""; $("name").value = ""; } }
+    setStatus("저장하지 않은 변경이 있습니다.", "");
+    renderResult(); renderBar();
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ cur, at: Date.now() })); } catch (e) {} }, 600);
+  }
+  let draftTimer = null;
+  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} $("draftBanner").hidden = true; }
+  function offerDraft() {
+    let d = null; try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (e) {}
+    if (!d || !d.cur) return;
+    const saved = students.find((x) => x.sid === d.cur.sid);
+    if (saved && JSON.stringify(saved) === JSON.stringify(d.cur)) { clearDraft(); return; }
+    $("draftBanner").hidden = false;
+    $("draftLoad").onclick = () => { cur = d.cur; showingExample = false; dirty = true; fill(); renderResult(); renderBar(); $("draftBanner").hidden = true; setStatus("이어서 쓰는 중입니다. 다 쓰면 저장해 주세요.", ""); };
+    $("draftDrop").onclick = clearDraft;
+  }
+  function toast(t) { const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2200); }
+  function setStatus(t, cls) { const el = $("saveStatus"); el.textContent = t; el.className = "save-status " + (cls || ""); }
+
+  /* ---------- student bar ---------- */
+  function renderBar() {
+    const bar = $("studentBar");
+    const list = showingExample ? [] : students;
+    const items = list.map((s) => `<button type="button" class="stu" data-sid="${esc(s.sid)}" aria-pressed="${s.sid === cur.sid}">${esc(s.name || "이름 없음")}</button>`);
+    if (!list.some((s) => s.sid === cur.sid)) items.push(`<button type="button" class="stu" aria-pressed="true">${esc(showingExample ? "민지 (예시)" : (cur.name || "새 학생"))}</button>`);
+    items.push(`<button type="button" class="stu add" id="addStu">+ 학생 추가</button>`);
+    if (list.some((s) => s.sid === cur.sid)) items.push(`<span id="delWrap"><button type="button" class="stu del" id="delStu">이 학생 삭제</button></span>`);
+    bar.innerHTML = items.join("");
+  }
+  $("studentBar").addEventListener("click", async (e) => {
+    const t = e.target;
+    if (t.dataset.sid) { const s = students.find((x) => x.sid === t.dataset.sid); if (s) { cur = clone(s); showingExample = false; dirty = false; fill(); renderResult(); renderBar(); setStatus("", ""); } }
+    else if (t.id === "addStu") { cur = blankStudent(); showingExample = false; dirty = false; fill(); renderResult(); renderBar(); selectTab("basic"); $("name").focus(); setStatus("새 학생을 입력하세요.", ""); }
+    else if (t.id === "delStu") { $("delWrap").innerHTML = `<span class="confirm">정말 삭제할까요? <button type="button" class="stu del" id="delYes">삭제</button><button type="button" class="stu" id="delNo">취소</button></span>`; }
+    else if (t.id === "delNo") renderBar();
+    else if (t.id === "delYes") {
+      students = students.filter((x) => x.sid !== cur.sid);
+      const ok = await persist();
+      cur = students[0] ? clone(students[0]) : blankStudent(); fill(); renderResult(); renderBar();
+      setStatus(ok ? "삭제했습니다." : "삭제를 저장하지 못했습니다.", ok ? "ok" : "err");
+    }
+  });
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+
+  /* ---------- save ---------- */
+  async function persist() {
+    const body = { students, updatedAt: new Date().toISOString() };
+    if (db && me) {
+      try { await db.doc("records/" + me).set(body); return true; }
+      catch (err) { console.warn(err); return false; }
+    }
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(body)); return true; } catch (e) { return false; }
+  }
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!$("consent").checked) { setStatus("저장하려면 위의 동의에 체크해 주세요.", "err"); $("consent").focus(); return; }
+    if (!cur.name.trim()) { selectTab("basic"); setStatus("학생 이름을 입력해 주세요.", "err"); $("name").focus(); return; }
+    cur.updatedAt = new Date().toISOString();
+    const i = students.findIndex((x) => x.sid === cur.sid);
+    const snap = clone(cur);
+    if (i >= 0) students[i] = snap; else students.push(snap);
+    $("saveBtn").disabled = true; setStatus("저장하는 중…", "");
+    const ok = await persist();
+    $("saveBtn").disabled = false;
+    if (ok) { dirty = false; clearDraft(); setStatus(db && me ? "저장했습니다." : "이 기기에만 저장했습니다 (로그인하지 않은 상태).", "ok"); toast("저장했습니다"); }
+    else setStatus("저장하지 못했습니다. 이 페이지에 쓰기 권한이 있는지 확인해 주세요.", "err");
+    renderBar();
+  });
+
+  /* ---------- result (parent view) ---------- */
+  function trendHTML(s) {
+    const terms = (TERMS[s.grade] || []).map((t) => [t, termAvg(s.grades[t])]).filter(([, a]) => a);
+    if (!terms.length) return "";
+    const sc = scaleOf(s);
+    return `<div class="box"><h4>학기별 평균 등급 <span class="muted" style="font-weight:400;font-size:12px">(막대가 높을수록 좋음, ${sc}등급제)</span></h4>
+      <div class="trend">${terms.map(([t, a]) => `<div class="col"><div class="b" style="height:${Math.max(6, ((sc + 1 - a) / sc) * 52)}px"></div>${a.toFixed(1)}<span>${t}</span></div>`).join("")}</div></div>`;
+  }
+  let lastText = "";
+  function renderCounts() {
+    const s = cur;
+    const basicDone = [s.name, s.grade, s.field !== "undecided" ? s.field : "", s.track !== "none" ? s.track : ""].filter(Boolean).length;
+    const terms = TERMS[s.grade] || [];
+    const total = terms.length * SUBJ.length;
+    const filled = terms.reduce((n, t) => n + Object.keys(s.grades[t] || {}).length, 0);
+    const recN = (s.rec.seteuk || []).filter((x) => (x.text || "").trim()).length + ["auto", "club", "career", "behavior"].filter((k) => (s.rec[k] || "").trim()).length;
+    const set = (id, txt, done) => { const el = $(id); el.textContent = txt; el.classList.toggle("done", !!done); };
+    set("cnt-basic", basicDone + "/4", basicDone === 4);
+    set("cnt-grades", total ? filled + "/" + total : "-", total && filled === total);
+    set("cnt-record", String(recN), recN >= 3);
+  }
+  function renderResult() {
+    renderCounts();
+    const s = cur, P = plan(s), who = s.name || "우리 아이", a = avgOf(s);
+    const chips = [GRADE_LABEL[s.grade], P.f.label, a ? `평균 ${a.toFixed(1)}등급` : "성적 미입력", TRACK_LABEL[s.track] || "전형 미정"]
+      .map((c) => `<span class="chip">${esc(c)}</span>`).join("") +
+      s.q.map((v, i) => `<span class="chip ${v === "hesitate" ? "warn" : v === "yes" ? "ok" : ""}">${Q_SHORT[i]}: ${ANS_LABEL[v || ""]}</span>`).join("");
+    $("result").innerHTML = `
+      ${showingExample ? '<span class="example-tag">예시 학생입니다. 위의 ‘+ 학생 추가’를 눌러 우리 아이 정보를 새로 입력하세요</span>' : ""}
+      <div class="summary"><h3>${esc(who)}의 생기부 로드맵</h3><p>목표: <strong>${esc(P.goal)}</strong></p><div class="chips">${chips}</div></div>
+      <div class="diag">
+        <div><b>${a ? a.toFixed(1) : "-"}</b><span>전체 평균 등급</span></div>
+        <div><b>${P.seCount}</b><span>입력한 세특 과목</span></div>
+        <div><b>${P.linked}</b><span>진로와 이어지는 기록</span></div>
+      </div>
+      ${trendHTML(s)}
+      <div class="priority"><h4>지금 가장 먼저 할 일</h4><ul>${P.pri.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>
+      <ol class="timeline">${P.T.map((x) => `
+        <li class="term${x.now ? " now" : ""}"><div class="rail"><span class="dot"></span></div>
+          <div class="term-body"><h4>${esc(x.t)} <small>${esc(x.s)}</small>${x.now ? ' <span class="tag-now">지금</span>' : ""}</h4>
+          <ul>${x.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div></li>`).join("")}</ol>
+      <div class="two">
+        <div class="box"><h4>살펴볼 과목 예</h4><ul>${P.f.subjects.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div class="box"><h4>탐구 주제 출발점 예</h4><ul>${(s.interest ? [`'${s.interest}'와 ${P.f.label} 연결해 보기`] : []).concat(P.f.topics).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      </div>
+      <p class="note">생기부 진단은 입력한 문장에서 진로 관련 낱말을 찾는 간단한 점검입니다. 정확한 진단은 상담에서 함께 읽으며 합니다.</p>
+      <div class="result-actions"><button type="button" class="btn btn-line" id="copyBtn">로드맵 텍스트 복사</button><span id="copyStatus" role="status"></span></div>
+      <textarea id="copyFallback" readonly hidden></textarea>`;
+    lastText = [`[${who}의 생기부 로드맵] 목표: ${P.goal}`, `${GRADE_LABEL[s.grade]} · ${a ? "평균 " + a.toFixed(1) + "등급" : "성적 미입력"} · ${TRACK_LABEL[s.track] || "전형 미정"}`,
+      "", "지금 가장 먼저 할 일", ...P.pri.map((p) => "- " + p), "", ...P.T.flatMap((x) => [`■ ${x.t} (${x.s})`, ...x.items.map((i) => "- " + i), ""]),
+      "살펴볼 과목 예: " + P.f.subjects.join(", "), s.memo ? "상담 때 물어볼 것: " + s.memo : ""].join("\n").trim();
+  }
+  $("result").addEventListener("click", (e) => {
+    if (e.target.id !== "copyBtn") return;
+    const st = $("copyStatus"), fb = $("copyFallback");
+    const fallback = () => { fb.hidden = false; fb.value = lastText; fb.focus(); fb.select(); st.textContent = "아래 글을 길게 눌러 복사해 주세요."; };
+    try { navigator.clipboard.writeText(lastText).then(() => (st.textContent = "복사했습니다."), fallback); } catch (err) { fallback(); }
+  });
+
+  /* ---------- admin ---------- */
+  let adminRecords = [], adminNotes = {}, adminSel = null, adminSubs = [], profiles = {};
+  let adminFilter = { q: "", grade: "", status: "" };
+  let adminSort = { key: "updated", dir: "desc" };
+  let downloads = null;
+  const keyOf = (owner, s) => owner + "__" + s.sid;
+  const statusOf = (k) => (adminNotes[k] && adminNotes[k].status) || "new";
+  function flatRows() {
+    const rows = [];
+    adminRecords.forEach((r) => (r.students || []).forEach((s) => rows.push({ owner: r.owner, s })));
+    const val = (r) => { const p = plan(r.s); return { name: r.s.name || "", avg: avgOf(r.s) || 99, linked: p.linked, updated: String(r.s.updatedAt || ""), status: Object.keys(STATUS).indexOf(statusOf(keyOf(r.owner, r.s))) }[adminSort.key]; };
+    const d = adminSort.dir === "asc" ? 1 : -1;
+    return rows.sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * d; });
+  }
+  const fmtDate = (iso) => { if (!iso) return "-"; const d = new Date(iso); return isNaN(d) ? "-" : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+  function renderAdmin(state) {
+    const body = $("adminBody");
+    if (state === "denied") { body.innerHTML = `<div class="panel empty">관리자만 볼 수 있는 화면입니다. 페이지 주인에게 편집 권한(Editor)을 요청하세요.</div>`; return; }
+    if (state === "nodb") { body.innerHTML = `<div class="panel empty">저장소에 연결할 수 없습니다. 로그인 상태를 확인해 주세요.</div>`; return; }
+    if (state === "loading") { body.innerHTML = `<div class="panel empty">학생 정보를 불러오는 중입니다…</div>`; return; }
+    const all = flatRows();
+    const q = adminFilter.q.trim();
+    const rows = all.filter(({ owner, s }) => (!adminFilter.grade || s.grade === adminFilter.grade) && (!adminFilter.status || statusOf(keyOf(owner, s)) === adminFilter.status) && (!q || (s.name || "").includes(q) || (s.school || "").includes(q) || (s.major || "").includes(q)));
+    const th = (k, l) => `<th><button type="button" data-sort="${k}" aria-sort="${adminSort.key === k ? (adminSort.dir === "asc" ? "ascending" : "descending") : "none"}">${l}</button></th>`;
+    const needs = all.filter(({ s }) => { const p = plan(s); return p.linked < 2 || p.thin.length; }).length;
+    const owners = new Set(adminRecords.filter((r) => (r.students || []).length).map((r) => r.owner)).size;
+    const week = all.filter(({ s }) => Date.now() - new Date(s.updatedAt).getTime() < 7 * 864e5).length;
+    body.innerHTML = `
+      <div class="kpis">
+        <div class="kpi"><b>${all.length}</b><span>등록 학생</span></div>
+        <div class="kpi"><b>${owners}</b><span>입력한 계정</span></div>
+        <div class="kpi"><b>${week}</b><span>최근 7일 수정</span></div>
+        <div class="kpi"><b>${needs}</b><span>보완 필요 (진로 연계·세특 문장)</span></div>
+      </div>
+      <div class="admin-tools">
+        <input type="text" id="adm-q" placeholder="이름·학교·학과 검색" value="${esc(adminFilter.q)}" aria-label="검색">
+        <select id="adm-grade" aria-label="학년 필터"><option value="">전체 학년</option>${Object.entries(GRADE_LABEL).map(([k, l]) => `<option value="${k}"${adminFilter.grade === k ? " selected" : ""}>${l}</option>`).join("")}</select>
+        <select id="adm-status" aria-label="상담 상태 필터"><option value="">전체 상태</option>${Object.entries(STATUS).map(([k, l]) => `<option value="${k}"${adminFilter.status === k ? " selected" : ""}>${l}</option>`).join("")}</select>
+        <span class="spacer"></span>
+        ${downloads ? `<button type="button" class="btn btn-line btn-sm" id="adm-csv">CSV로 내보내기 (${rows.length}명)</button>` : ""}
+      </div>
+      <div class="admin-grid">
+        <div class="panel table-scroll">${rows.length ? `<table class="list"><thead><tr>${th("name", "학생")}<th>학년</th><th>희망</th>${th("avg", "평균")}<th>세특</th>${th("linked", "진로 연계")}${th("status", "상태")}<th>입력자</th>${th("updated", "수정")}</tr></thead><tbody>
+          ${rows.map(({ owner, s }) => { const p = plan(s), a = avgOf(s), key = owner + "__" + s.sid;
+            return `<tr tabindex="0" data-key="${esc(key)}" class="${adminSel === key ? "sel" : ""}"><td><strong>${esc(s.name || "이름 없음")}</strong></td><td>${esc(GRADE_LABEL[s.grade] || "")}</td><td>${esc(s.major || p.f.label)}</td><td>${a ? a.toFixed(1) : "-"}</td><td>${p.seCount}</td><td><span class="flag ${p.linked >= 2 ? "good" : ""}">${p.linked}건</span></td><td><span class="status ${statusOf(key)}">${STATUS[statusOf(key)]}</span></td><td>${esc(profiles[owner] || "학부모")}</td><td>${fmtDate(s.updatedAt)}</td></tr>`; }).join("")}
+          </tbody></table>` : `<p class="empty">${all.length ? "조건에 맞는 학생이 없습니다." : "아직 입력된 학생이 없습니다. 학부모 화면에서 학생 정보를 저장하면 여기에 나타납니다."}</p>`}</div>
+        <div class="panel" id="adm-detail">${detailHTML()}</div>
+      </div>`;
+  }
+  function findSel() { if (!adminSel) return null; const [owner, sid] = adminSel.split("__"); const r = adminRecords.find((x) => x.owner === owner); const s = r && (r.students || []).find((x) => x.sid === sid); return s ? { owner, s } : null; }
+  function detailHTML() {
+    const hit = findSel();
+    if (!hit) return `<p class="empty">왼쪽 목록에서 학생을 고르면 성적, 생기부, 로드맵이 여기에 나옵니다.</p>`;
+    const { s } = hit, p = plan(s), sc = scaleOf(s), terms = (TERMS[s.grade] || []).filter((t) => s.grades[t] && Object.keys(s.grades[t]).length);
+    const recBlock = (label, t) => (t || "").trim() ? `<div><h3>${label}</h3><div class="rec-text">${esc(t)}</div></div>` : "";
+    return `<div class="detail">
+      <div><h2>${esc(s.name || "이름 없음")}</h2><p class="muted">${esc([s.school, GRADE_LABEL[s.grade], s.major || p.f.label, TRACK_LABEL[s.track]].filter(Boolean).join(" · "))}</p></div>
+      <div class="chips">${s.q.map((v, i) => `<span class="chip ${v === "hesitate" ? "warn" : v === "yes" ? "ok" : ""}">${Q_SHORT[i]}: ${ANS_LABEL[v || ""]}</span>`).join("")}${s.interest ? `<span class="chip">관심: ${esc(s.interest)}</span>` : ""}</div>
+      ${terms.length ? `<div><h3>성적 (${sc}등급제)</h3><div class="table-scroll"><table class="grades"><thead><tr><th>학기</th>${SUBJ.map(([, l]) => `<th>${l}</th>`).join("")}<th>평균</th></tr></thead><tbody>${terms.map((t) => { const g = s.grades[t]; const a = termAvg(g); return `<tr><td>${t}</td>${SUBJ.map(([k]) => `<td>${g[k] || "-"}</td>`).join("")}<td class="avg">${a ? a.toFixed(1) : "-"}</td></tr>`; }).join("")}</tbody></table></div></div>` : `<p class="muted">입력된 성적이 없습니다.</p>`}
+      <div class="priority"><h4>진단 요약</h4><ul>${p.pri.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      ${(s.rec.seteuk || []).filter((x) => (x.text || "").trim()).map((x) => recBlock("세특 · " + esc(x.subject || "과목 미입력"), x.text)).join("")}
+      ${recBlock("자율활동", s.rec.auto)}${recBlock("동아리활동", s.rec.club)}${recBlock("진로활동", s.rec.career)}${recBlock("행동특성 및 종합의견", s.rec.behavior)}
+      ${s.memo ? `<div><h3>학부모 질문</h3><div class="rec-text">${esc(s.memo)}</div></div>` : ""}
+      <div class="field"><label for="adm-status-one">상담 상태</label>
+        <select id="adm-status-one">${Object.entries(STATUS).map(([k, l]) => `<option value="${k}"${statusOf(adminSel) === k ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+      <div class="field"><label for="adm-note">관리자 메모 <span class="sub">(관리자만 보입니다)</span></label>
+        <textarea id="adm-note" maxlength="2000" placeholder="상담 기록, 다음 연락 일정 등">${esc((adminNotes[adminSel] || {}).text || "")}</textarea>
+        <div class="form-actions"><button type="button" class="btn btn-brand btn-sm" id="adm-note-save">메모 저장</button><span class="save-status" id="adm-note-status" role="status"></span></div></div>
+    </div>`;
+  }
+  $("adminBody").addEventListener("click", async (e) => {
+    const tr = e.target.closest("tr[data-key]");
+    if (tr) { adminSel = tr.dataset.key; renderAdmin(); const d = $("adm-detail"); if (d && window.matchMedia("(max-width: 860px)").matches) d.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (e.target.id === "adm-note-save" && adminSel) {
+      const st = $("adm-note-status"); st.textContent = "저장하는 중…"; st.className = "save-status";
+      try { await db.doc("notes/" + adminSel).set({ text: $("adm-note").value, status: $("adm-status-one").value, updatedAt: new Date().toISOString() }); const st2 = $("adm-note-status"); if (st2) { st2.textContent = "저장했습니다."; st2.className = "save-status ok"; } toast("메모와 상태를 저장했습니다"); }
+      catch (err) { st.textContent = "저장하지 못했습니다."; st.className = "save-status err"; }
+    }
+  });
+  $("adminBody").addEventListener("keydown", (e) => { const tr = e.target.closest && e.target.closest("tr[data-key]"); if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tr.click(); } });
+  let searchTimer = null;
+  $("adminBody").addEventListener("input", (e) => {
+    if (e.target.id === "adm-q") { adminFilter.q = e.target.value; clearTimeout(searchTimer); searchTimer = setTimeout(() => { renderAdmin(); const el = $("adm-q"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, 250); }
+  });
+  $("adminBody").addEventListener("change", async (e) => {
+    if (e.target.id === "adm-grade") { adminFilter.grade = e.target.value; renderAdmin(); }
+    else if (e.target.id === "adm-status") { adminFilter.status = e.target.value; renderAdmin(); }
+    else if (e.target.id === "adm-status-one" && adminSel) {
+      const st = $("adm-note-status");
+      try { await db.doc("notes/" + adminSel).set({ text: $("adm-note").value, status: e.target.value, updatedAt: new Date().toISOString() }); st.textContent = "상태를 바꿨습니다."; st.className = "save-status ok"; }
+      catch (err) { st.textContent = "상태를 저장하지 못했습니다."; st.className = "save-status err"; }
+    }
+  });
+  $("adminBody").addEventListener("click", async (e) => {
+    const sb = e.target.closest("button[data-sort]");
+    if (sb) { const k = sb.dataset.sort; adminSort = { key: k, dir: adminSort.key === k && adminSort.dir === "desc" ? "asc" : "desc" }; renderAdmin(); return; }
+    if (e.target.id === "adm-csv" && downloads) {
+      const all = flatRows();
+      const q = adminFilter.q.trim();
+      const rows = all.filter(({ owner, s }) => (!adminFilter.grade || s.grade === adminFilter.grade) && (!adminFilter.status || statusOf(keyOf(owner, s)) === adminFilter.status) && (!q || (s.name || "").includes(q) || (s.school || "").includes(q) || (s.major || "").includes(q)));
+      const cell = (v) => { const t = String(v == null ? "" : v).replace(/"/g, '""'); return /[",\n]/.test(t) || /^[=+\-@]/.test(t) ? `"${/^[=+\-@]/.test(t) ? "'" : ""}${t}"` : t; };
+      const head = ["학생", "학교", "학년", "희망 계열", "희망 학과", "전형", "평균 등급", "세특 과목 수", "진로 연계 기록", "상담 상태", "관리자 메모", "수정일"];
+      const lines = rows.map(({ owner, s }) => { const p = plan(s), a = avgOf(s), k = keyOf(owner, s);
+        return [s.name, s.school, GRADE_LABEL[s.grade], p.f.label, s.major, TRACK_LABEL[s.track], a ? a.toFixed(2) : "", p.seCount, p.linked, STATUS[statusOf(k)], (adminNotes[k] || {}).text || "", s.updatedAt].map(cell).join(","); });
+      const d = new Date(), fn = `학생목록_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}.csv`;
+      try { await downloads.save({ filename: fn, data: new Blob(["\ufeff" + [head.join(","), ...lines].join("\r\n")], { type: "text/csv" }) }); }
+      catch (err) { if (!err || err.code !== "declined") toast("파일을 저장하지 못했습니다"); }
+    }
+  });
+
+  async function loadProfiles(ids) {
+    if (!user || !ids.length) return;
+    try { const ps = await user.profiles(ids); ids.forEach((id) => { if (ps && ps[id]) profiles[id] = ps[id].name || "학부모"; }); } catch (e) {}
+  }
+  function startAdmin() {
+    if (adminSubs.length) return;
+    renderAdmin("loading");
+    const timer = setTimeout(() => { if (!adminRecords.length) $("adminSub").textContent = "저장소 응답이 늦어지고 있습니다. 잠시 후 다시 확인해 주세요."; }, 10000);
+    adminSubs.push(db.collection("records").onSnapshot((snap) => {
+      clearTimeout(timer);
+      adminRecords = snap.docs.filter((d) => d.exists).map((d) => Object.assign({ owner: d.id }, d.data()));
+      $("adminSub").textContent = `입력된 학생 정보를 모아 봅니다. 마지막 갱신 ${fmtDate(new Date().toISOString())}`;
+      const need = adminRecords.map((r) => r.owner).filter((id) => !(id in profiles));
+      if (need.length) loadProfiles(need).then(() => { const ae3 = document.activeElement; if (location.hash === "#admin" && !(ae3 && (ae3.id === "adm-q" || ae3.closest("#adm-detail")))) renderAdmin(); });
+      const ae2 = document.activeElement;
+      if (location.hash === "#admin" && !(ae2 && (ae2.id === "adm-q" || ae2.closest("#adm-detail")))) renderAdmin();
+    }, () => { clearTimeout(timer); renderAdmin("nodb"); }));
+    adminSubs.push(db.collection("notes").onSnapshot((snap) => {
+      adminNotes = {}; snap.docs.forEach((d) => { if (d.exists) adminNotes[d.id] = d.data(); });
+      const ae = document.activeElement;
+      if (location.hash === "#admin" && !(ae && (ae.id === "adm-q" || ae.closest("#adm-detail")))) renderAdmin();
+    }, () => {}));
+  }
+
+  /* ---------- routing ---------- */
+  function route() {
+    const admin = location.hash === "#admin";
+    $("mainView").hidden = admin; document.querySelector(".hero").hidden = admin; $("adminView").hidden = !admin;
+    if (admin) {
+      if (!db) renderAdmin(user === undefined ? "loading" : "nodb");
+      else if (!isAdmin) renderAdmin("denied");
+      else { startAdmin(); renderAdmin(); }
+      window.scrollTo(0, 0);
+    }
+  }
+  window.addEventListener("hashchange", route);
+
+  /* ---------- boot ---------- */
+  function loadLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "null"); } catch (e) { return null; } }
+  function boot(list) {
+    students = Array.isArray(list) ? list : [];
+    if (students.length) { cur = clone(students[0]); showingExample = false; }
+    else { cur = clone(EXAMPLE); showingExample = true; }
+    fill(); renderResult(); renderBar();
+  }
+  boot((loadLocal() || {}).students);
+  user = undefined;
+  route();
+
+  (async () => {
+    const c = window.claude;
+    if (!c || !c.use) { user = null; route(); return; }
+    const [d, u, dl] = await Promise.all([c.use("db"), c.use("user"), c.use("downloads")]);
+    downloads = dl;
+    db = d; user = u;
+    if (u) {
+      try { me = await u.id(); } catch (e) { me = null; }
+      try { isAdmin = !!(await u.canEdit()); } catch (e) { isAdmin = false; }
+    }
+    if (isAdmin) $("adminLink").hidden = false;
+    if (db && me) {
+      $("privacyNote").textContent = "저장한 정보는 입력한 본인과 담당 컨설턴트·관리자만 볼 수 있습니다.";
+      try {
+        const snap = await db.doc("records/" + me).get();
+        if (snap.exists && !dirty) boot((snap.data() || {}).students);
+      } catch (e) {}
+    } else {
+      $("privacyNote").textContent = "로그인하지 않은 상태라서, 저장한 정보는 이 기기 브라우저에만 남습니다.";
+    }
+    offerDraft();
+    route();
+  })();
+})();
+</script>
+
