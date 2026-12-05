@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이룸아카데미 · 생성형 AI 직무 카테고리 4과정 강사 모집</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --pink:#e8315c;
+    --wine:#8b1538;
+    --crimson:#d81e50;
+    --ink:#161618;
+    --gray:#55555c;
+    --blush:#fdeef1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Pretendard',-apple-system,'Noto Sans KR',sans-serif;
+    color:var(--ink);background:#fff;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .topbar{height:12px;background:var(--pink)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 60px}
+
+  /* header */
+  header{display:flex;justify-content:space-between;align-items:center;padding-top:38px}
+  .eyebrow{color:var(--wine);font-weight:700;font-size:19px}
+  .logo{
+    background:var(--pink);color:#fff;border-radius:18px;
+    padding:18px 26px 14px;text-align:center;line-height:1;
+  }
+  .logo b{font-size:64px;font-weight:900;letter-spacing:-3px;display:block}
+  .logo small{font-size:8px;letter-spacing:2px;display:block;margin-top:6px;text-align:right;opacity:.9}
+
+  .badge{
+    display:inline-block;background:var(--pink);color:#fff;font-weight:800;
+    font-size:22px;padding:12px 26px;border-radius:999px;margin-top:6px;
+  }
+  h1{font-size:clamp(44px,7.4vw,70px);font-weight:900;letter-spacing:-2.5px;line-height:1.22;margin:26px 0 32px}
+  h1 em{font-style:normal;color:var(--crimson)}
+  .lead strong{display:block;color:var(--crimson);font-size:23px;font-weight:800;margin-bottom:6px}
+  .lead p{font-size:22px;color:#333;font-weight:300}
+
+  .label{color:var(--wine);font-weight:700;font-size:19px;margin:46px 0 18px}
+
+  /* programs */
+  .programs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .card{border-radius:22px;padding:26px 18px 28px;min-height:262px;transition:transform .2s,box-shadow .2s}
+  .card:hover{transform:translateY(-6px);box-shadow:0 14px 30px rgba(139,21,56,.25)}
+  .card .tag{font-size:11px;font-weight:800;white-space:nowrap}
+  .card h3{font-size:24px;white-space:nowrap;font-weight:900;margin:14px 0 16px;letter-spacing:-1px}
+  .card .date{font-size:22px;font-weight:800;line-height:1.35}
+  .card p{font-size:13px;word-break:keep-all;margin-top:18px;line-height:1.7;opacity:.85}
+  .c1{background:#f9cdd9;color:#5a1030}
+  .c2{background:#f28aa5;color:#4a0b22}
+  .c3{background:var(--crimson);color:#fff}
+  .c4{background:var(--wine);color:#fff}
+  .note{font-size:16px;color:var(--gray);margin-top:14px}
+
+  /* qualification */
+  .two{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;margin-top:44px}
+  .box{border-radius:26px;padding:34px 34px 30px}
+  .box h4{color:var(--wine);font-size:18px;font-weight:700;margin-bottom:22px}
+  .qual{border:3px solid var(--ink)}
+  .qual .big{font-size:38px;font-weight:900;line-height:1.3;letter-spacing:-1.5px}
+  .qual p{margin-top:24px;color:var(--gray);font-size:17px;line-height:1.8}
+  .docs{background:var(--blush)}
+  .docs ol{list-style:none}
+  .docs li{font-size:22px;font-weight:700;margin-bottom:12px;display:flex;gap:16px}
+  .docs li span{color:var(--crimson);font-weight:900}
+  .docs p{color:var(--gray);font-size:15px;margin-top:20px}
+
+  /* fee */
+  .fee{border:2.5px solid var(--crimson);border-radius:26px;padding:32px 36px;margin-top:34px}
+  .fee h4{color:var(--wine);font-size:18px;font-weight:700;margin-bottom:22px}
+  .fee-grid{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:30px}
+  .fee-grid b{font-size:34px;font-weight:900;letter-spacing:-1.5px;display:block;margin-bottom:8px}
+  .fee-grid span{font-size:15px;color:var(--gray);display:block;line-height:1.6}
+
+  .pre{
+    background:var(--blush);border-radius:22px;padding:30px 36px;margin-top:34px;
+    font-size:24px;line-height:1.85;font-weight:400;
+  }
+  .pre a{color:var(--wine);font-weight:800;text-decoration:underline}
+  .pre mark{background:none;color:var(--crimson);font-weight:900}
+
+  /* info */
+  .info{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;border-top:3px solid var(--ink);margin-top:44px;padding:28px 0 46px}
+  .info small{color:var(--wine);font-weight:700;font-size:15px}
+  .info b{display:block;font-size:25px;font-weight:800;margin:6px 0 4px;letter-spacing:-.5px}
+  .info span{color:var(--gray);font-size:15px}
+
+  /* footer */
+  footer{background:var(--wine);color:#fff}
+  footer .wrap{display:flex;justify-content:space-between;align-items:flex-end;padding-top:40px;padding-bottom:40px;gap:24px;flex-wrap:wrap}
+  footer small{font-size:17px;font-weight:600;display:block;opacity:.9}
+  .deadline{font-size:clamp(36px,6vw,56px);font-weight:900;letter-spacing:-2px;margin-top:10px}
+  .contact{text-align:right}
+  .contact a{color:#fff;font-size:clamp(32px,5vw,46px);font-weight:900;letter-spacing:-1px;text-decoration:none;display:block;margin:8px 0}
+  .contact span{font-size:17px;opacity:.9}
+
+  /* responsive */
+  @media(max-width:900px){
+    .programs{grid-template-columns:repeat(2,1fr)}
+    .two{grid-template-columns:1fr}
+    .fee-grid,.info{grid-template-columns:1fr}
+  }
+  @media(max-width:560px){
+    .wrap{padding:0 22px}
+    .programs{grid-template-columns:1fr}
+    .logo b{font-size:42px}
+    header{align-items:flex-start;gap:12px}
+    .eyebrow{font-size:15px}
+    .pre{font-size:19px}
+    .contact{text-align:left}
+  }
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">안양대학교 재직자 직무향상 과정 · 2027년 1월 1기</div>
+    <div class="logo"><b>IRUM</b><small>ACADEMY · FOR AI &amp; JOB</small></div>
+  </header>
+
+  <span class="badge">강사 모집</span>
+  <h1>생성형 AI<br>직무 카테고리 <em>4과정</em> 강사</h1>
+
+  <div class="lead">
+    <strong>총 6분의 강사님을 모십니다.</strong>
+    <p>하루 8시간 중 4시간의 과정을 맡아주실 강사님을 찾습니다.<br>2분의 강사님이 하루의 과정을 맡게 됩니다.</p>
+  </div>
+
+  <div class="label">모집 과정 · 과정별 배정</div>
+  <section class="programs">
+    <article class="card c1">
+      <div class="tag">PROGRAM C · AUTOMATION</div>
+      <h3>업무자동화</h3>
+      <div class="date">01/08(금)<br>4시간 × 2인</div>
+      <p>반복 업무를 나만의 AI 도구로<br>업무 스킬 2개 · 정기보고 세트</p>
+    </article>
+    <article class="card c2">
+      <div class="tag">PROGRAM B · DATA INSIGHT</div>
+      <h3>데이터인사이트</h3>
+      <div class="date">01/15(금)<br>4시간 × 2인</div>
+      <p>내 데이터로 근거 있는 보고<br>인사이트 카드 · 보고서 · 대시보드</p>
+    </article>
+    <article class="card c3">
+      <div class="tag">PROGRAM D · 재직자 전환</div>
+      <h3>기획·제안</h3>
+      <div class="date">01/22(금)<br>4시간 × 2인</div>
+      <p>시장조사에서 제안서까지<br>시장조사 요약 · 기획서 · 제안덱</p>
+    </article>
+    <article class="card c4">
+      <div class="tag">PROGRAM A · VIBE CODING</div>
+      <h3>바이브코딩</h3>
+      <div class="date">01/29(금)<br>4시간 × 2인</div>
+      <p>코딩 없이 만드는 사내 도구<br>PRD · 화면설계 · 동작 도구 1개</p>
+    </article>
+  </section>
+  <p class="note">4개 과정은 선수조건 없는 독립 과정입니다. 한 과정만 지원하셔도, 여러 과정에 지원하셔도 됩니다.</p>
+
+  <section class="two">
+    <div class="box qual">
+      <h4>지원 자격</h4>
+      <div class="big">AI 강의 경력<br>1년 이상</div>
+      <p>지원 과정의 직무 분야 실무·강의 경험이 있는 분<br>ChatGPT · Gemini · Claude 실습 지도가 가능한 분</p>
+    </div>
+    <div class="box docs">
+      <h4>제출 서류</h4>
+      <ol>
+        <li><span>1</span>이력서</li>
+        <li><span>2</span>신분증 사본</li>
+        <li><span>3</span>최종학력 증명서</li>
+        <li><span>4</span>AI 관련 자격증 사본</li>
+      </ol>
+      <p>지원 메일에 희망 과정을 함께 적어 주세요.</p>
+    </div>
+  </section>
+
+  <section class="fee">
+    <h4>강사료</h4>
+    <div class="fee-grid">
+      <div><b>시간당 10만원</b><span>세전 금액 기준</span></div>
+      <div><b>7일 이내 지급</b><span>강의 후 7일 이내에 지급합니다</span></div>
+      <div><b>보조강사 10%</b><span>수행한 강사료의 10%를 강의 후 보조강사님께 지급해 주셔야 합니다</span></div>
+    </div>
+  </section>
+
+  <div class="pre">
+    참여가 확정된 강사님들은 교육 시작 전에
+    <a href="https://www.alleduit.co.kr/" target="_blank" rel="noopener">https://www.alleduit.co.kr/</a> 에서 해당
+    과정의 사전학습 과정을 <mark>반드시 이수 후</mark> 강의를 진행하셔야 합니다.
+  </div>
+
+  <section class="info">
+    <div><small>강의 시간</small><b>금요일 09:00~18:00</b><span>8교시 · 50분 수업 + 10분 휴식</span></div>
+    <div><small>장소</small><b>안양대학교 수봉관</b><span>강의실은 배정 후 안내</span></div>
+    <div><small>수강 대상</small><b>30~40대 재직자</b><span>과정별 산출물 완성형 실습</span></div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <small>접수 마감</small>
+      <div class="deadline">12월 6일(일) 18:00</div>
+    </div>
+    <div class="contact">
+      <small>이메일 접수 · 문의</small>
+      <a href="mailto:ceo@irum.ai.kr">ceo@irum.ai.kr</a>
+      <span>이룸아카데미 · 대표 박민욱</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
