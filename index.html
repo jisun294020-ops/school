@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유통경영과 바이브코딩 수업 – 우리 브랜드 홍보 패키지</title>
+<meta name="claude:search" content="고등학교 수업용 6교시(360분) 진행 사이트. 교시별 시간표와 타이머, 프롬프트 예시, 체크리스트, 그리고 브랜드명·슬로건·색을 입력하면 홍보 웹페이지가 즉시 만들어지는 템플릿 빌더가 들어 있습니다. 로그인 없이 링크만으로 사용하며 밝은 카드형 디자인입니다. 바이브코딩 체험 수업 사이트, 랜딩페이지 메이커라고도 부를 수 있습니다.">
+<style>
+:root{--p:#3b5bdb;--bg:#f5f7fb;--card:#fff;--tx:#1b2333;--mu:#667085;--bd:#e3e8f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--tx);line-height:1.55}
+header{background:linear-gradient(135deg,#3b5bdb,#7048e8);color:#fff;padding:22px 20px}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9;font-size:14px}
+nav{display:flex;gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5;overflow-x:auto}
+nav button{border:0;background:none;padding:9px 14px;border-radius:999px;font-size:14px;cursor:pointer;color:var(--mu);white-space:nowrap;font-family:inherit}
+nav button.on{background:var(--p);color:#fff;font-weight:700}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:16px}
+.row{display:flex;gap:10px;align-items:flex-start}
+.badge{background:#edf2ff;color:var(--p);border-radius:8px;padding:4px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+.mu{color:var(--mu);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.timer{text-align:center}
+.timer .t{font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--p)}
+button.b{background:var(--p);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-size:14px;cursor:pointer;font-family:inherit}
+button.g{background:#eef1f6;color:var(--tx)}
+ul{margin:6px 0 0;padding-left:20px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;font-size:14px;font-family:inherit}
+textarea{resize:vertical;min-height:60px}
+.prompt{background:#f8f9fc;border-left:4px solid var(--p);padding:10px 12px;border-radius:6px;margin:6px 0;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.prompt button{flex:none;font-size:12px;padding:5px 9px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:6px 0}
+.chk input{width:auto;margin-top:5px}
+.builder{display:grid;grid-template-columns:320px 1fr;gap:14px}
+@media(max-width:820px){.builder{grid-template-columns:1fr}}
+.pv{border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:#fff;min-height:420px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1b2333;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛍️ 우리 브랜드 홍보 패키지 만들기</h1>
+  <p>유통경영과 AI 콘텐츠 · 바이브코딩 체험 수업 · 6교시 (360분)</p>
+</header>
+<nav id="nav">
+  <button data-t="plan" class="on">📅 수업 안내</button>
+  <button data-t="prompt">💬 프롬프트 예시</button>
+  <button data-t="build">🧱 홍보페이지 만들기</button>
+  <button data-t="check">✅ 체크리스트</button>
+</nav>
+<main>
+
+<section class="tab on" id="plan">
+  <div class="card">
+    <h3>오늘의 목표</h3>
+    <div class="mu">가상의 가게·상품을 정하고, AI로 이미지·영상·음악을 만들어 홍보 웹페이지를 완성하고 발표한다.</div>
+  </div>
+  <div class="grid">
+    <div class="card timer">
+      <div class="mu">교시 타이머</div>
+      <div class="t" id="tm">50:00</div>
+      <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+        <button class="b" id="ts">시작</button>
+        <button class="b g" id="tp">일시정지</button>
+        <button class="b g" id="tr">리셋</button>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+        <button class="b g" data-m="10">10분</button><button class="b g" data-m="35">35분</button><button class="b g" data-m="50">50분</button>
+      </div>
+    </div>
+    <div class="card"><h3>교시 구성 (1교시 = 50분 + 쉬는 시간 10분)</h3>
+      <ul><li>설명·시연 10분</li><li>팀 실습 35분</li><li>공유·정리 5분</li></ul>
+      <div class="mu" style="margin-top:8px">팀: 2~3명 / 각 팀 가상 브랜드 1개</div>
+    </div>
+  </div>
+  <div id="periods"></div>
+  <div class="card"><h3>평가 기준</h3>
+    <ul><li>브랜드 메시지의 명확성 30%</li><li>콘텐츠 완성도(이미지·영상·음악) 30%</li><li>페이지 구성·수정 과정 20%</li><li>발표·협업 20%</li></ul>
+  </div>
+</section>
+
+<section class="tab" id="prompt">
+  <div class="card"><h3>프롬프트 4요소</h3>
+    <div class="mu">좋은 지시 = <b>누구에게(타깃)</b> + <b>무엇을(상품)</b> + <b>어떤 분위기로(스타일)</b> + <b>어떤 형태로(형식)</b>. 복사해서 [ ] 부분만 바꿔 쓰세요.</div></div>
+  <div id="plist"></div>
+</section>
+
+<section class="tab" id="build">
+  <div class="card"><div class="mu">왼쪽에 입력하면 오른쪽 홍보 페이지가 바로 바뀝니다. 완성하면 <b>HTML 복사</b>를 눌러 메모장 등에 저장하세요.</div></div>
+  <div class="builder">
+    <div class="card" id="form">
+      <label>브랜드 이름</label><input id="f_name" value="달콤한 하루">
+      <label>한 줄 슬로건</label><input id="f_slogan" value="매일 만나는 작은 행복">
+      <label>업종 / 상품</label>
+      <select id="f_cat"><option value="🍰">카페·디저트</option><option value="👕">패션·의류</option><option value="🧴">뷰티·생활</option><option value="🍜">식품·간식</option><option value="🎧">전자·소품</option><option value="🌱">친환경·로컬</option></select>
+      <label>브랜드 소개 (2~3문장)</label><textarea id="f_desc">우리 학교 앞에서 만나는 따뜻한 디저트 가게입니다. 학생 눈높이에 맞춘 가격으로 매일 신선하게 만듭니다.</textarea>
+      <label>핵심 장점 3가지</label>
+      <input id="f_a1" value="학생 할인 20%"><input id="f_a2" style="margin-top:6px" value="당일 제조 신선함"><input id="f_a3" style="margin-top:6px" value="SNS 인증 이벤트">
+      <label>대표 색상</label><input type="color" id="f_color" value="#e8590c" style="height:40px;padding:2px">
+      <label>디자인 분위기</label>
+      <select id="f_style"><option value="soft">부드럽게 (둥근 카드)</option><option value="bold">강렬하게 (진한 배경)</option><option value="clean">깔끔하게 (미니멀)</option></select>
+      <label>이벤트 / 행동 유도 문구</label><input id="f_cta" value="지금 방문하면 첫 주문 10% 할인">
+      <label>버튼 글자</label><input id="f_btn" value="이벤트 참여하기">
+      <label>대표 이미지 (AI로 만든 이미지 올리기)</label><input type="file" id="f_img" accept="image/*">
+      <label>팀 이름 / 연락처 문구</label><input id="f_team" value="영서고 유통경영과 1팀">
+      <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
+        <button class="b" id="copyHtml">HTML 복사</button>
+        <button class="b g" id="resetB">처음으로</button>
+      </div>
+    </div>
+    <div class="pv" id="pv"></div>
+  </div>
+</section>
+
+<section class="tab" id="check">
+  <div class="card"><h3>완성 점검 (체크 상태는 이 기기에 저장됩니다)</h3><div id="clist"></div></div>
+</section>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+var PERIODS=[
+["1","오리엔테이션 + 환경 세팅","바이브코딩이란? 교사 시연 → 접속·로그인 확인 → 첫 페이지 만들어 보기",["바이브코딩 개념 이해","교사 시연 보기","첫 페이지 체험"]],
+["2","브랜드 기획 (AI와 대화)","팀 구성 → 가상 가게·상품 정하기, 타깃 고객, 슬로건, 브랜드 컬러 브레인스토밍",["팀·브랜드 결정","타깃 고객 정리","슬로건 후보 3개"]],
+["3","이미지 콘텐츠 제작","로고, 상품 사진, SNS 카드뉴스 생성. 프롬프트 4요소로 수정 반복",["로고 1개","상품 이미지 3장","카드뉴스 1장"]],
+["4","홍보 웹페이지 제작","이 사이트의 '홍보페이지 만들기'에 기획과 이미지를 넣어 초안 완성, 수정 요청 반복",["초안 완성","3번 이상 수정","팀 피드백 받기"]],
+["5","영상·음악 + 페이지 완성","15초 홍보 영상(선택), 배경음악, 고객응대 문구 추가 후 최종 점검",["영상 또는 슬라이드","배경음악 후보","최종 점검"]],
+["6","발표 + 피드백","팀별 3분 발표, 상호 평가, AI 활용 윤리·저작권 정리, 소감",["3분 발표","상호 평가","저작권·윤리 정리"]]];
+var PROMPTS=[
+["브랜드 기획","우리는 [고등학교 앞 디저트 가게]야. 타깃은 [10대 학생]이고 가격대는 [3천원대]야. 브랜드 이름 후보 5개와 슬로건을 만들어줘. 이유도 한 줄씩 써줘."],
+["타깃 분석","[10대 학생] 고객이 [디저트]를 살 때 중요하게 생각하는 것 5가지와 SNS에서 반응이 좋은 홍보 방식을 표로 정리해줘."],
+["로고 이미지","[따뜻한 파스텔톤]의 [디저트 가게] 로고, 둥근 손글씨 폰트, 흰 배경, 단순한 아이콘, 정사각형."],
+["상품 이미지","[딸기 케이크] 제품 사진, 자연광, 위에서 내려다본 구도, 나무 테이블, 따뜻한 분위기, 광고 사진 스타일."],
+["카드뉴스","[학생 할인 이벤트] 인스타그램 카드뉴스 4장 구성안을 만들어줘. 장마다 제목, 문구, 어울리는 이미지 설명을 써줘."],
+["배경음악","[밝고 경쾌한] 15초 카페 광고용 배경음악, 어쿠스틱 기타와 가벼운 박수 소리, 가사 없음."],
+["영상 장면","15초 홍보 영상의 장면 3컷을 써줘. 1컷 제품 클로즈업, 2컷 고객이 먹는 모습, 3컷 로고와 슬로건. 컷마다 3~5초."],
+["고객응대 문구","고객이 [배송 문의], [환불 문의], [재고 문의]를 했을 때 친절하게 답하는 문장을 각각 2개씩 만들어줘."],
+["웹페이지 수정","제목을 더 크게 하고, 버튼 색을 [주황색]으로 바꿔줘. 모바일 화면에서도 보기 좋게 정리해줘."]];
+function $(i){return document.getElementById(i)}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},1600)}
+function copy(txt){
+  function fb(){var a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('복사했어요')}catch(e){toast('복사 실패: 직접 선택해 복사하세요')}document.body.removeChild(a)}
+  try{navigator.clipboard.writeText(txt).then(function(){toast('복사했어요')},fb)}catch(e){fb()}
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+/* tabs */
+document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('#nav button').forEach(function(x){x.classList.toggle('on',x===b)});
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.id===b.dataset.t)});
+  window.scrollTo(0,0)}});
+/* periods */
+$('periods').innerHTML=PERIODS.map(function(p){return '<div class="card"><div class="row"><span class="badge">'+p[0]+'교시</span><div><h3>'+esc(p[1])+'</h3><div class="mu">'+esc(p[2])+'</div><ul>'+p[3].map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div></div></div>'}).join('');
+/* prompts */
+$('plist').innerHTML=PROMPTS.map(function(p,i){return '<div class="card"><b>'+esc(p[0])+'</b><div class="prompt"><span>'+esc(p[1])+'</span><button class="b g" data-i="'+i+'">복사</button></div></div>'}).join('');
+$('plist').onclick=function(e){var i=e.target.dataset.i;if(i!=null)copy(PROMPTS[i][1])};
+/* timer */
+var sec=3000,iv=null;
+function draw(){var m=Math.floor(sec/60),s=sec%60;$('tm').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+function stop(){if(iv){clearInterval(iv);iv=null}}
+$('ts').onclick=function(){if(iv)return;iv=setInterval(function(){if(sec>0){sec--;draw()}else{stop();toast('⏰ 시간 종료!')}},1000)};
+$('tp').onclick=stop;
+$('tr').onclick=function(){stop();sec=3000;draw()};
+document.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){stop();sec=b.dataset.m*60;draw()}});
+/* builder */
+var imgData='';
+var ids=['name','slogan','cat','desc','a1','a2','a3','color','style','cta','btn','team'];
+var defaults={};ids.forEach(function(k){defaults[k]=$('f_'+k).value});
+function hexLight(h){return h+'22'}
+function pageHTML(){
+  var v={};ids.forEach(function(k){v[k]=$('f_'+k).value});
+  var c=v.color,st=v.style;
+  var bg=st==='bold'?c:'#ffffff',fg=st==='bold'?'#ffffff':'#1b2333';
+  var rad=st==='soft'?'22px':st==='bold'?'8px':'2px';
+  var hero=imgData?'<img src="'+imgData+'" alt="" style="width:100%;max-height:260px;object-fit:cover;border-radius:'+rad+';margin-top:18px">':'<div style="font-size:84px;margin-top:10px">'+esc(v.cat)+'</div>';
+  var feats=[v.a1,v.a2,v.a3].map(function(a){return '<div style="flex:1;min-width:150px;background:'+(st==='bold'?'rgba(255,255,255,.16)':c+'14')+';border-radius:'+rad+';padding:16px;text-align:center;font-weight:700">'+esc(a)+'</div>'}).join('');
+  return '<div style="font-family:-apple-system,\'Noto Sans KR\',sans-serif;background:'+bg+';color:'+fg+';padding:36px 22px;text-align:center">'
+   +'<div style="font-size:13px;letter-spacing:2px;opacity:.7">'+esc(v.team)+'</div>'
+   +'<h1 style="font-size:36px;margin:8px 0 4px;'+(st==='bold'?'':'color:'+c)+'">'+esc(v.name)+'</h1>'
+   +'<p style="font-size:18px;margin:0;opacity:.85">'+esc(v.slogan)+'</p>'
+   +hero
+   +'<p style="max-width:520px;margin:20px auto;line-height:1.7">'+esc(v.desc)+'</p>'
+   +'<div style="display:flex;gap:10px;flex-wrap:wrap;max-width:620px;margin:0 auto">'+feats+'</div>'
+   +'<div style="margin:28px auto 0;max-width:520px;padding:20px;border-radius:'+rad+';border:2px dashed '+(st==='bold'?'#fff':c)+'"><div style="font-size:18px;font-weight:800">'+esc(v.cta)+'</div>'
+   +'<div style="display:inline-block;margin-top:12px;padding:12px 26px;border-radius:'+(st==='soft'?'999px':rad)+';background:'+(st==='bold'?'#fff':c)+';color:'+(st==='bold'?c:'#fff')+';font-weight:800">'+esc(v.btn)+'</div></div>'
+   +'</div>';
+}
+function render(){$('pv').innerHTML=pageHTML()}
+ids.forEach(function(k){$('f_'+k).addEventListener('input',render);$('f_'+k).addEventListener('change',render)});
+$('f_img').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){imgData=r.result;render()};r.readAsDataURL(f)};
+$('copyHtml').onclick=function(){copy('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc($('f_name').value)+'</title></head><body style="margin:0">'+pageHTML()+'</body></html>')};
+$('resetB').onclick=function(){ids.forEach(function(k){$('f_'+k).value=defaults[k]});imgData='';$('f_img').value='';render()};
+render();
+/* checklist */
+var CH=["팀 이름과 브랜드를 정했다","타깃 고객과 슬로건이 있다","로고 이미지를 만들었다","상품 이미지를 2장 이상 만들었다","홍보 페이지를 3번 이상 수정했다","배경음악 또는 영상을 준비했다","고객응대 문구를 넣었다","발표 3분을 연습했다","AI 결과물의 저작권·사실 여부를 확인했다"];
+var saved={};try{saved=JSON.parse(localStorage.getItem('ck')||'{}')}catch(e){}
+$('clist').innerHTML=CH.map(function(t,i){return '<label class="chk" style="font-weight:400;font-size:14px;margin:0"><input type="checkbox" data-i="'+i+'"'+(saved[i]?' checked':'')+'> '+esc(t)+'</label>'}).join('');
+$('clist').onchange=function(e){saved[e.target.dataset.i]=e.target.checked;try{localStorage.setItem('ck',JSON.stringify(saved))}catch(x){}};
+</script>
+</body>
+</html>
