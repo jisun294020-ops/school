@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>살아난 낙서</title>
+<meta name="claude:search" content="A drawing battle game in Korean on white notebook paper in a glossy 3D studio. The player doodles anything, Claude recognises it and names it, and the pen strokes inflate into a 3D vinyl toy that walks. Claude then draws a rival stroke by stroke, and each turn the player draws any object on the scene to attack or defend. Also known as a doodle fight, living drawing or AI Pictionary battle game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dokdo&family=Gaegu:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<claude-header class="top">
+  <strong>살아난 낙서</strong>
+  <span id="badge" hidden></span>
+  <span class="gap"></span>
+  <button id="dexBtn" type="button">도감</button>
+  <button id="sndBtn" type="button" aria-pressed="true">소리 켬</button>
+</claude-header>
+
+<main id="stage">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="cv" aria-label="낙서를 그리는 종이"></canvas>
+  <div id="intro">
+    <h1>아무거나 그려봐.<br>진짜로 살아나.</h1>
+    <p>몸통, 다리, 팔을 따로따로 그으면 따로따로 움직여.</p>
+  </div>
+  <div id="bars" hidden>
+    <div class="hp" id="hpMe"><b></b><i><u></u></i><span></span></div>
+    <div class="hp" id="hpFoe"><b></b><i><u></u></i><span></span></div>
+  </div>
+  <div class="bub" id="bubMe" hidden></div>
+  <div class="bub" id="bubFoe" hidden></div>
+  <section id="panel" hidden aria-live="polite">
+    <h2 id="pTitle"></h2>
+    <p id="pText"></p>
+    <div id="pBtns"></div>
+  </section>
+</main>
+
+<p id="cap" aria-live="polite">빈 종이에 네 캐릭터를 그려줘. 이상할수록 재밌어.</p>
+
+<footer id="tools">
+  <div id="pens" role="group" aria-label="펜 색"></div>
+  <div id="acts">
+    <button id="wBtn" type="button" aria-label="펜 굵기 바꾸기"><i></i></button>
+    <button id="undoBtn" type="button">되돌리기</button>
+    <button id="clrBtn" type="button">지우기</button>
+    <div id="inkBox" title="남은 잉크"><span>잉크</span><i><u id="inkBar"></u></i></div>
+    <button id="go" type="button">살려내기!</button>
+  </div>
+</footer>
+
+<dialog id="dex" aria-labelledby="dexT">
+  <header><h2 id="dexT">내 낙서 도감</h2><button id="dexX" type="button">닫기</button></header>
+  <p id="dexEmpty">아직 비어 있어. 그려서 살려낸 낙서가 여기 모여.</p>
+  <div id="dexList"></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="art.js"></script>
+<script src="ai.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
